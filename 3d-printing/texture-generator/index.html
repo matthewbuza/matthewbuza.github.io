@@ -44,7 +44,7 @@ aside{min-width:0;border-right:none}
 #landscapePanel[hidden],#texturePanel[hidden]{display:none!important}
 @media(max-width:850px){.layout{display:flex;flex-direction:column}.sidebar-resizer{display:none}aside{border-top:1px solid var(--line)}.surface-mode button{font-size:12px;padding:9px 4px}}
 </style></head><body>
-<header><div><h1>▧ Texture Texture Generator</h1><small>Texture studio · v3.3 · millimeter-accurate STL</small></div><small>Local file · no login needed</small></header>
+<header><div><h1>▧ Texture Texture Generator</h1><small>Texture studio · v3.4 · millimeter-accurate STL</small></div><small>Local file · no login needed</small></header>
 <div class="layout"><aside>
 <section class="panel"><h2>Surface mode</h2>
 <div class="surface-mode"><button id="flatSurface" class="mode active" aria-pressed="true" type="button">▦ Flat Surface</button><button id="wrapSurface" class="mode" aria-pressed="false" type="button">◉ Textured 3D Shape</button><button id="landscapeSurface" class="mode" aria-pressed="false" type="button">⛰ Landscape</button></div>
@@ -714,7 +714,66 @@ function generateWrappedSolid(s){
   const material=generatorFor(s).generate(s),dims=deriveWrapDims(s),halfW=Math.max(12,dims.uvWidth/2),period=Math.max(24,dims.uvWidth),seamWidth=Math.max(2,materialRelief(s)*2);
   const raw=(x,y)=>material.height(x,y,false);
   function seamSample(x,y){const h=raw(x,y),dist=halfW-Math.abs(x); if(dist>=seamWidth)return h; const opposite=raw(x+(x>0?-period:period),y); const blend=.5*(1-smoothstep(0,seamWidth,dist)); return h*(1-blend)+opposite*blend;}
-  function displacementFromDir(dx,dy,dz){const theta=Math.acos(clamp(dz,-1,1)),phi=Math.atan2(dy,dx),x=(phi/Math.PI)*halfW,y=(.5-theta/Math.PI)*dims.uvHeight*2,h=seamSample(x,y),baseR=baseDistanceForShape(dx,dy,dz,s); return clamp(h,-Math.min(3,baseR*.18),Math.min(3,baseR*.18));}
+  // Flat/ruled surfaces use per-face planar or cylindrical coordinates.
+  // Sphere and planet retain continuous spherical sampling. This avoids the
+  // concentric rings created by projecting a cube's top face through longitude.
+  function faceUV(id,px,py,pz){
+    switch(id){
+      case 'xp': return [py,pz];
+      case 'xn': return [-py,pz];
+      case 'yp': return [-px,pz];
+      case 'yn': return [px,pz];
+      case 'zp': return [px,py];
+      case 'zn': return [px,-py];
+      case 'side': {
+        const radius=s.objectA/2;
+        return [Math.atan2(py,px)*radius,pz];
+      }
+      case 'side0': case 'side1': case 'side2': case 'side3': {
+        if(s.objectShape==='tri_prism'){
+          const pts=[[-s.objectA/2,-s.objectC/3],[s.objectA/2,-s.objectC/3],[0,2*s.objectC/3]];
+          const i=Number(id.slice(4)),a=pts[i],b=pts[(i+1)%3];
+          const ex=b[0]-a[0],ey=b[1]-a[1],len=Math.hypot(ex,ey)||1;
+          return [(px*ex+py*ey)/len,pz];
+        }
+        if(s.objectShape==='pyramid'){
+          // Project each triangular side into its own two tangent directions.
+          const tangent=(id==='side0'||id==='side1')?py:px;
+          const slope=(id==='side0'? -px : id==='side1'?px:id==='side2'?-py:py);
+          return [tangent, slope*0.55+pz*0.83];
+        }
+        return [px,py];
+      }
+      default: return [px,py];
+    }
+  }
+  function displacementFromDir(dx,dy,dz){
+    const t=baseDistanceForShape(dx,dy,dz,s);
+    let h;
+    if(s.objectShape==='sphere'||s.objectShape==='planet'){
+      const theta=Math.acos(clamp(dz,-1,1)),phi=Math.atan2(dy,dx);
+      h=seamSample((phi/Math.PI)*halfW,(.5-theta/Math.PI)*dims.uvHeight*2);
+    }else{
+      const px=dx*t,py=dy*t,pz=dz*t,faces=faceCandidates(dx,dy,dz,s);
+      if(!faces.length){h=raw(px,py)}
+      else{
+        const nearest=faces[0][1],blend=1.5;
+        // Blend charts near edges and corners, using distance to each face.
+        // Identical boundary points therefore obtain identical displacement
+        // even when independently sampled by two cube-sphere patches.
+        let total=0,value=0;
+        for(const [id,d] of faces){
+          const gap=Math.max(0,d-nearest);
+          if(gap>=blend)break;
+          const weight=1-smoothstep(0,blend,gap);
+          const uv=faceUV(id,px,py,pz);
+          value+=weight*raw(uv[0],uv[1]);total+=weight;
+        }
+        h=total?value/total:raw(px,py);
+      }
+    }
+    return clamp(h,-Math.min(3,t*.18),Math.min(3,t*.18));
+  }
   function faceDir(face,u,v){switch(face){case 0:return [1,-v,-u];case 1:return [-1,-v,u];case 2:return [u,1,v];case 3:return [u,-1,-v];case 4:return [u,-v,1];default:return [-u,-v,-1];}}
   function triOutward(a,b,c,arr){a*=3;b*=3;c*=3; const ux=arr[b]-arr[a],uy=arr[b+1]-arr[a+1],uz=arr[b+2]-arr[a+2],vx=arr[c]-arr[a],vy=arr[c+1]-arr[a+1],vz=arr[c+2]-arr[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,cx=(arr[a]+arr[b]+arr[c])/3,cy=(arr[a+1]+arr[b+1]+arr[c+1])/3,cz=(arr[a+2]+arr[b+2]+arr[c+2])/3; return nx*cx+ny*cy+nz*cz>0;}
   const desired=Math.max(16,Math.ceil(dims.max/s.detail)),maxSub=Math.max(12,Math.floor(Math.sqrt(280000/24))),sub=Math.min(maxSub,desired),vertsPerFace=(sub+1)*(sub+1),verts=6*vertsPerFace;
