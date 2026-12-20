@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7eddb">
+<meta name="robots" content="noindex,nofollow">
+<title>Bunny Bedtime · v2.0</title>
+<style>
+:root{color-scheme:light;--ink:#3b4328;--paper:#f8efdc;--line:#c9bfa4;--food:#ff524e;--love:#fa8fc5;--play:#24dc82;--sleep:#57a5ff;--manic:#a44dff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#f8f0df;color:var(--ink)}
+body{font:500 15px/1.35 ui-rounded,"Trebuchet MS",system-ui,sans-serif;background:radial-gradient(ellipse at 50% 0,#fffaf0,#f4e9d2 70%);overscroll-behavior:none}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+.shell{max-width:1170px;margin:0 auto;padding:clamp(10px,1.8vw,22px);display:flex;flex-direction:column;align-items:center;gap:10px}
+header{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(24px,3.7vw,38px);margin:0;letter-spacing:-1px;line-height:1.05;font-weight:850}
+header p{margin:5px 0 0;color:#74775b;font-size:clamp(11px,1.35vw,14px)}
+.progress{white-space:nowrap;font-weight:850;background:#e4ebcd;border:1px solid #b4c28e;padding:9px 14px;border-radius:13px;color:#486037;box-shadow:0 3px 0 #c5cfab;font-size:clamp(12px,1.5vw,15px)}
+.legend{width:100%;display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap}
+.need{background:#fff9ed;border:1px solid #ddceb0;display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:99px;font-size:13px;font-weight:750;white-space:nowrap}
+.need i{width:14px;height:14px;display:inline-block;background:var(--aura);border-radius:50%;border:2px solid #fff9e9;box-shadow:0 0 0 1px var(--aura),0 0 8px var(--aura)}
+.need.manic{border-color:#c7a3ea}
+.status{font-size:13px;font-weight:750;padding:5px 12px;border-radius:12px;background:#fff9ed;border:1px solid #d8ceb3;color:#5a6647;min-height:28px;width:100%;text-align:center;white-space:normal;box-shadow:0 2px 8px #8c73480a}
+.scene{width:100%;position:relative;isolation:isolate;overflow:hidden;border-radius:21px;border:4px solid #fffaf0;box-shadow:0 12px 30px #65543830,0 0 0 1px #8d77462a;aspect-ratio:3/2;background:#b8c579;background-size:100% 100%;background-repeat:no-repeat}
+canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;outline:none}
+canvas:focus-visible{outline:3px solid #477c35;outline-offset:-3px}
+.loading,.finish{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#eff1d7;font-weight:750;font-size:19px}
+.loading{pointer-events:none}.loading[hidden],.finish[hidden]{display:none}
+.finish{background:rgba(56,69,34,.45);z-index:3;backdrop-filter:blur(4px)}
+.finish div{background:#fff7df;border:3px solid #fffced;border-radius:24px;padding:24px 36px;box-shadow:0 12px 38px #3f4b3755;max-width:90vw}
+.finish h2{margin:6px 0 8px;font-size:clamp(21px,3vw,32px)}.finish p{font-size:14px;margin:8px 0 16px}
+.finish .action{display:inline-flex}
+.toolbar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;width:100%}
+.action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;background:#fffaf0;border:1px solid #cfc4a9;border-radius:13px;padding:9px 14px;font-size:13px;font-weight:800;color:#4b5436;box-shadow:0 3px 0 #ded1b6;transition:transform .12s,box-shadow .12s,background .12s;white-space:nowrap}
+.action span{font-size:19px;line-height:1}.action strong{font:inherit}
+.action:not(:disabled):hover{background:#fffdf8;transform:translateY(-1px);box-shadow:0 4px 0 #ded1b6}
+.action:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #ded1b6}
+.action[aria-pressed="true"],#hutch:not(:disabled){background:#e3efc8;border-color:#9ab478;color:#426337;box-shadow:0 3px 0 #b4c596}
+.action:disabled{opacity:.46;cursor:default}
+.action:focus-visible{outline:3px solid #648e42;outline-offset:2px}
+.tip{margin:0;color:#687252;font-size:12px;text-align:center;max-width:850px}
+@media(max-width:620px){.shell{padding:9px;gap:8px}header{gap:8px}.progress{padding:7px 9px}.scene{border-radius:14px;border-width:3px}.legend{gap:4px}.need{font-size:11px;padding:4px 6px;gap:4px}.need i{width:11px;height:11px}.status{font-size:11px}.action{font-size:11px;min-height:41px;padding:7px 10px;gap:4px}.action span{font-size:17px}.tip{font-size:10.5px}}
+@media(min-width:850px) and (min-height:600px){.scene{width:min(100%,calc((100dvh - 212px)*1.5))}.shell{max-width:min(1170px,calc((100dvh - 212px)*1.5 + 54px))}}
+@media(max-height:540px) and (orientation:landscape){.shell{padding:5px;display:grid;max-width:100%;grid-template-columns:minmax(0,1fr) minmax(130px,24vw);grid-template-rows:auto auto 1fr auto;gap:4px;align-items:center}.scene{grid-row:3;grid-column:1;width:auto;height:calc(100dvh - 103px);justify-self:center}.toolbar{grid-column:2;grid-row:3;flex-direction:column;gap:4px}.action{width:100%;min-height:32px;padding:4px 6px;font-size:11px}.action span{font-size:15px}header{grid-column:1/3}.legend{grid-column:1;grid-row:2}.status{grid-column:2;grid-row:2;font-size:10px;padding:4px}.tip{grid-column:1/3;font-size:10px}header p{display:none}h1{font-size:23px}.need{font-size:10px;padding:3px 5px}.progress{padding:4px 9px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header><div><h1>Bunny Bedtime</h1><p>Help Mommy Bunny care for all five little bunnies.</p></div><div id="progress" class="progress" role="status" aria-live="polite">0 / 5 tucked in</div></header>
+<div class="legend" aria-label="Bunny need indicators">
+  <div class="need" style="--aura:var(--food)"><i></i> Food</div>
+  <div class="need" style="--aura:var(--love)"><i></i> Love</div>
+  <div class="need" style="--aura:var(--play)"><i></i> Play</div>
+  <div class="need" style="--aura:var(--sleep)"><i></i> Sleep</div>
+  <div class="need manic" style="--aura:var(--manic)"><i></i> Catch!</div>
+</div>
+<div class="status" id="mood" role="status" aria-live="polite">Waking up the garden…</div>
+<div class="scene">
+  <canvas id="garden" width="1536" height="1024" tabindex="0" aria-label="Interactive garden. Tap grass to move Mommy Bunny. Tap a baby to meet its current need. Pick up sleeping blue bunnies and carry them to the hutch within five seconds. Catch fast purple bunnies."></canvas>
+  <div class="loading" id="loading">Waking up the bunny family…</div>
+  <div id="finishPanel" class="finish" hidden><div><div style="font-size:38px">🌙 🐰</div><h2>Sweet dreams!</h2><p>All five babies are fed, loved, played with, and tucked in.</p><button type="button" id="playAgain" class="action">Play again</button></div></div>
+</div>
+<div class="toolbar" aria-label="Mommy Bunny actions">
+<button class="action" id="feed" type="button"><span aria-hidden="true">🥕</span> Toss carrot</button>
+<button class="action" id="jump" type="button"><span aria-hidden="true">🐾</span> Hop</button>
+<button class="action" id="wander" type="button" aria-pressed="false"><span aria-hidden="true">🌼</span><strong id="wanderLabel">Wander 10s</strong></button>
+<button class="action" id="hutch" type="button" disabled>Hutch</button>
+<button class="action" id="pause" type="button" aria-pressed="false"><span aria-hidden="true">Ⅱ</span><strong id="pauseLabel">Pause</strong></button>
+<button class="action" id="reset" type="button"><span aria-hidden="true">↺</span> New game</button>
+</div>
+<p class="tip">Tap or drag on the grass to move Mommy. Tap a baby to feed, pet, play, or pick up. Blue babies have five seconds to reach the hutch; catch purple babies to calm them. Keyboard: arrows/WASD, Shift to run, E to help the nearest baby, F to feed, Space to hop.</p>
+</main>
+<script>
+"use strict";
+const canvas=document.getElementById("garden"),ctx=canvas.getContext("2d"),scene=canvas.parentElement;
+const W=1536,H=1024, images={garden:new Image(),baby:new Image(),motion:new Image(),expressions:new Image(),sleep:new Image(),mommy:new Image()};
+const $=id=>document.getElementById(id),mood=$('mood'),progress=$('progress'),loading=$('loading'),wanderBtn=$('wander'),wanderLabel=$('wanderLabel'),hutchBtn=$('hutch'),pauseBtn=$('pause'),pauseLabel=$('pauseLabel'),finishPanel=$('finishPanel');
+const COLORS={food:'#ff524e',love:'#fa8fc5',play:'#24dc82',sleep:'#57a5ff',manic:'#a44dff'};
+const ICON={food:'F',love:'♥',play:'P',sleep:'Zz',manic:'!'};
+const CARE={food:'Food',love:'Love',play:'Play',sleep:'Sleep',manic:'Catch'};
+const HUTCH={x:1282,y:390},NAMES=['Clover','Pip','Daisy','Poppy','Pebble'];
+const clip=(img,box,scale=1)=>{const[l,t,r,b]=box,p=4;return{img,sx:l-p,sy:t-p,sw:r-l+p*2,sh:b-t+p*2,scale}};
+const group=(img,boxes,s=1)=>boxes.map(f=>clip(img,f,s));
+const idle=group(images.baby,[[121,8,241,257],[408,8,527,257],[696,15,822,258],[972,19,1106,258],[1273,9,1393,257]]);
+const oldRun=group(images.baby,[[85,532,263,730],[381,536,564,724],[675,520,846,689],[968,535,1134,720],[1266,533,1452,730]]);
+const walk=group(images.motion,[[101,15,237,292],[416,17,550,294],[729,17,862,294],[1043,20,1175,291],[94,332,243,588],[402,335,557,587],[715,327,874,586],[1027,324,1193,585]],.93);
+const run=group(images.motion,[[66,641,271,870],[369,643,581,866],[670,635,899,820],[1005,644,1210,869],[64,948,253,1174]],.87);
+const scamper=[run[0],run[1],run[2],oldRun[2],run[3],oldRun[3],run[4],oldRun[4]];
+const pet=group(images.expressions,[[111,13,288,364],[458,14,632,363],[814,52,1025,363],[1171,23,1356,363]],.72);
+const eat=group(images.expressions,[[85,395,289,709],[434,390,656,709],[781,390,1013,707],[1130,397,1362,707]],.72);
+const drowse=group(images.sleep,[[89,41,296,375],[437,55,653,375],[763,116,1011,375],[1107,172,1403,370]],.73);
+const sleeping=group(images.sleep,[[33,483,327,679],[392,476,686,679],[751,455,1045,678],[1112,487,1405,681]],.73);
+const frantic=group(images.sleep,[[48,777,318,1051],[386,760,669,1046],[745,744,1040,984],[1121,782,1405,1049]],.73);
+const momIdle=group(images.mommy,[[89,6,225,323],[374,6,510,323],[624,39,855,323],[930,14,1119,323]],.92);
+const momWalk=group(images.mommy,[[84,338,248,648],[379,337,529,650],[666,337,826,647],[964,337,1119,648]],.92);
+const momRun=group(images.mommy,[[43,687,270,901],[313,679,564,893],[633,667,855,863],[922,680,1142,902]],.92);
+const momCarry=group(images.mommy,[[75,928,249,1286],[370,928,539,1286],[657,927,828,1278],[948,927,1122,1284]],.82);
+const clamp=(v,a,z)=>Math.max(a,Math.min(z,v)),lerp=(a,z,u)=>a+(z-a)*u,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const approach=(v,n,s)=>v<n?Math.min(v+s,n):Math.max(v-s,n);
+const phase=(p,n)=>Math.min(n-1,Math.floor(((p%1+1)%1)*n));
+const allowed=(x,y)=>{y=clamp(y,388,843);let f=(y-388)/455;return {x:clamp(x,210-70*f,1322+65*f),y}};
+const keys=new Set(),babies=[],carrots=[],particles=[];
+let ready=false,paused=false,won=false,time=0,last=0,pointerId=null,pointerMode=null,selected=null,statusUntil=0,hovered=null,lastMood='',lastProgress='',lastWander=-1,audio=null;
+const mom={x:770,y:677,vx:0,vy:0,face:1,turn:1,phase:0,runPhase:0,idle:0,pose:'idle',target:null,carrying:null,action:null,wander:0,wanderPause:0,jump:-1};
+function stateNeed(b){return b.state==='needs'?b.order[b.met.length]:b.state==='manic'?'manic':b.state==='tucked'?null:'sleep'}
+function setMood(s,hold=0){if(s!==lastMood){mood.textContent=s;lastMood=s}statusUntil=time+hold}
+function setTarget(x,y,kind='ground',id=null){mom.target={...allowed(x,y),kind,id}}
+function setWander(secs){mom.wander=secs;if(secs===0&&mom.target?.kind==='wander')mom.target=null;refreshWander()}
+function refreshWander(){const n=Math.ceil(mom.wander);if(n===lastWander)return;lastWander=n;wanderBtn.setAttribute('aria-pressed',String(n>0));wanderLabel.textContent=n?'Wandering '+n+'s':'Wander 10s'}
+function updateHUD(){const n=babies.filter(b=>b.state==='tucked').length,s=n+' / 5 tucked in';if(s!==lastProgress){progress.textContent=s;lastProgress=s}hutchBtn.disabled=mom.carrying===null;const c=mom.carrying===null?null:babies[mom.carrying];hutchBtn.textContent=c?(c.sleepLeft!==null?'Hutch · '+Math.ceil(Math.max(0,c.sleepLeft))+'s':'Hutch · carry home'):'Hutch';if(n===5&&!won){won=true;finishPanel.hidden=false;setMood('All five babies are tucked in!',10);tone(780,.26,.035);for(let i=0;i<12;i++)burst(300+Math.random()*900,420+Math.random()*300,'star',3)}}
+function freshGame(){
+  babies.length=0;carrots.length=0;particles.length=0;keys.clear();
+  Object.assign(mom,{x:770,y:677,vx:0,vy:0,face:1,turn:1,phase:0,runPhase:0,idle:0,pose:'idle',target:null,carrying:null,action:null,wander:0,wanderPause:0,jump:-1});
+  const starts=[[340,530],[670,492],[1058,510],[410,780],[1135,780]],orders=[['food','love','play'],['love','play','food'],['play','food','love'],['food','play','love'],['love','food','play']];
+  for(let i=0;i<5;i++){babies.push({id:i,name:NAMES[i],x:starts[i][0],y:starts[i][1],vx:0,vy:0,face:i<2?1:-1,turn:i<2?1:-1,phase:0,runPhase:0,idle:i*.55,pose:'idle',order:[...orders[i]],met:[],state:'needs',mode:null,actionTime:0,drowseTime:0,sleepLeft:null,napTime:0,roamGoal:null,roamPause:1.5+i*.7,manicGoal:null,manicTimer:0,bounds:null,diamondFlash:0})}
+  selected=null;hovered=null;paused=false;won=false;time=0;statusUntil=0;lastProgress='';lastWander=-1;lastMood='';finishPanel.hidden=true;pauseLabel.textContent='Pause';pauseBtn.setAttribute('aria-pressed','false');refreshWander();updateHUD();setMood('Tap a baby to help with its need.',2)
+}
+function tone(freq,duration,volume=.025){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.setValueAtTime(freq,audio.currentTime);o.frequency.exponentialRampToValueAtTime(freq*1.22,audio.currentTime+duration);g.gain.setValueAtTime(volume,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+duration);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+duration)}catch{}}
+function burst(x,y,kind='heart',n=5){for(let i=0;i<n;i++)particles.push({x:x+(Math.random()-.5)*70,y:y-75-Math.random()*40,vx:(Math.random()-.5)*65,vy:-50-Math.random()*70,life:.8+Math.random()*.7,size:13+Math.random()*13,kind,color:kind==='heart'?['#ff8bb7','#fbc4d9','#fff1a0'][i%3]:['#ffefa0','#fff9e7','#fac36a'][i%3]})}
+function satisfy(b,need){
+  if(b.state!=='needs'||stateNeed(b)!==need)return false;
+  b.met.push(need);b.mode=null;b.actionTime=0;b.roamGoal=null;b.roamPause=.7;b.diamondFlash=1.2;burst(b.x,b.y,'star',5);tone(700+b.met.length*90,.14);
+  if(b.met.length===3){b.state='drowsy';b.drowseTime=0;b.sleepLeft=null;b.vx=b.vy=0;setMood(b.name+' is sleepy — get ready to carry them!',2)}
+  else{setMood(b.name+' feels better! '+b.met.length+'/3 needs met.',1.7)}
+  return true
+}
+function selectBaby(b){
+  if(!ready||paused||won||!b||b.state==='tucked'||b.state==='carried')return;
+  if(mom.carrying!==null){goHutch();return}
+  setWander(0);selected=b.id;
+  if(b.mode==='waitingCarrot'||b.mode==='eat'){setMood(b.name+' is having a snack.',1.1);return}
+  if(b.mode==='pet'||b.mode==='play'){setMood(b.name+' is enjoying your attention!',1.1);return}
+  mom.target={x:b.x,y:b.y,kind:'baby',id:b.id};setMood(b.name+': '+(stateNeed(b)==='manic'?'catch that speedy bunny!':stateNeed(b)==='sleep'?'pick up for bedtime.':CARE[stateNeed(b)]+' time!'),1.2);
+}
+function goHutch(){if(!ready||paused||won)return;if(mom.carrying===null){setMood('Pick up a sleepy blue or speedy purple bunny first.',2);return}setWander(0);setTarget(HUTCH.x,HUTCH.y,'hutch');setMood('Quick, carry baby to the hutch!',1.5)}
+function manualLead(x,y){if(!ready||paused||won)return;setWander(0);selected=null;setTarget(x,y,'ground');}
+function feedNearest(){if(!ready||paused||won)return;if(mom.carrying!==null){goHutch();return}const hungry=babies.filter(b=>b.state==='needs'&&stateNeed(b)==='food'&&!b.mode);if(!hungry.length){setMood('No hungry bunnies right now.',1.3);return}selectBaby(hungry.find(b=>b.id===selected)||hungry.sort((a,z)=>dist(a,mom)-dist(z,mom))[0])}
+function hop(){if(!ready||paused||won||mom.jump>=0||mom.carrying!==null)return;mom.jump=0;setMood('Whee!',.7);tone(470,.15)}
+function togglePause(){if(!ready||won)return;paused=!paused;keys.clear();pointerId=null;pointerMode=null;pauseLabel.textContent=paused?'Resume':'Pause';pauseBtn.setAttribute('aria-pressed',String(paused));setMood(paused?'Paused — take a little break.':'Let’s care for the babies!',.8)}
+function chooseMomWander(){let p=allowed(260+Math.random()*990,405+Math.random()*405);if(dist(p,mom)<220)p=allowed(mom.x<770?1100:430,mom.y<610?745:475);setTarget(p.x,p.y,'wander')}
+function startWander(){if(!ready||paused||won)return;if(mom.carrying!==null){goHutch();return}setWander(10);selected=null;mom.wanderPause=0;chooseMomWander();setMood('Mommy is exploring for 10 seconds.',1)}
+function tossFor(b){
+  if(b.state!=='needs'||stateNeed(b)!=='food'||b.mode)return;
+  const p=allowed(b.x+35*(mom.x<b.x?-1:1),b.y+10),dir=Math.atan2(p.y-mom.y,p.x-mom.x);
+  const c={x:mom.x,y:mom.y,z:90,fromX:mom.x,fromY:mom.y,toX:p.x,toY:p.y,age:0,duration:.60,angle:0,rotation:10,state:'air',vx:Math.cos(dir)*62,vy:Math.sin(dir)*62,bounce:0,id:b.id};
+  carrots.push(c);b.mode='waitingCarrot';b.actionTime=0;b.vx=b.vy=0;b.roamGoal=null;mom.target=null;mom.action={kind:'toss',time:.3};setMood('A carrot for '+b.name+'!',1);tone(510,.15)
+}
+function pickUp(b,recovered=false){
+  if(mom.carrying!==null||!(b.state==='sleeping'||b.state==='manic'))return;
+  b.vx=b.vy=0;b.state='carried';b.mode=null;b.roamGoal=null;b.manicGoal=null;
+  if(recovered)b.sleepLeft=null;
+  mom.carrying=b.id;mom.target=null;mom.vx=mom.vy=0;mom.action=null;mom.jump=-1;selected=b.id;
+  burst(mom.x,mom.y,'heart',3);setMood(recovered?'Caught '+b.name+'! Carry them home.':'Carry '+b.name+' to the hutch before time runs out!',2);tone(660,.15)
+}
+function tuckIn(){
+  if(mom.carrying===null)return;const b=babies[mom.carrying];b.state='tucked';b.sleepLeft=null;b.mode=null;b.bounds=null;mom.carrying=null;mom.target=null;mom.action=null;selected=null;burst(HUTCH.x,HUTCH.y,'star',9);setMood(b.name+' is cozy in the hutch!',2);tone(810,.18);updateHUD()
+}
+function goManic(b){
+  if(b.state==='carried'){b.x=allowed(mom.x-mom.face*75,mom.y+15).x;b.y=allowed(mom.x-mom.face*75,mom.y+15).y;mom.carrying=null;mom.target=null;mom.action=null}
+  b.state='manic';b.sleepLeft=null;b.mode=null;b.vx=b.vy=0;b.manicTimer=0;b.manicGoal=null;b.diamondFlash=0;setMood(b.name+' woke up! Catch the purple bunny!',2.8);tone(275,.22,.035);updateHUD()
+}
+function point(e){const r=canvas.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+function babyAt(x,y){const list=babies.filter(b=>b.bounds&&b.state!=='tucked'&&b.state!=='carried').sort((a,z)=>z.y-a.y);const inside=(r,pad)=>r&&x>r.x-pad&&x<r.x+r.w+pad&&y>r.y-pad&&y<r.y+r.h+pad;return list.find(b=>inside(b.badgeBounds,8))||list.find(b=>inside(b.bounds,13))||null}
+function inHutch(x,y){return x>1150&&y<422}
+function pointerDown(e){if(!ready||paused||won||pointerId!==null||e.button>0)return;e.preventDefault();const[x,y]=point(e);pointerId=e.pointerId;try{canvas.setPointerCapture(pointerId)}catch{}canvas.focus({preventScroll:true});const b=babyAt(x,y);if(mom.carrying!==null&&inHutch(x,y)){pointerMode='action';goHutch()}else if(b){pointerMode='action';selectBaby(b)}else{pointerMode='lead';manualLead(x,y)}}
+function pointerMove(e){if(!ready||paused||won)return;const[x,y]=point(e);if(pointerId===e.pointerId){e.preventDefault();if(pointerMode==='lead'){if(mom.carrying!==null&&inHutch(x,y))goHutch();else manualLead(x,y)}}else if(e.pointerType==='mouse'){hovered=babyAt(x,y)?.id??null;canvas.style.cursor=hovered!==null||inHutch(x,y)?'pointer':'crosshair'}}
+function release(e){if(e.pointerId!==pointerId)return;try{canvas.releasePointerCapture(pointerId)}catch{}pointerId=null;pointerMode=null}
+canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('lostpointercapture',()=>{pointerId=null;pointerMode=null});
+const moveKeys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','Space','KeyE','KeyF','Escape'];
+window.addEventListener('keydown',e=>{if(!moveKeys.includes(e.code))return;if(e.target?.tagName==='BUTTON'&&e.code==='Space')return;e.preventDefault();keys.add(e.code);if(!e.repeat){if(e.code==='Space')hop();if(e.code==='KeyF')feedNearest();if(e.code==='Escape')togglePause();if(e.code==='KeyE'){if(mom.carrying!==null)goHutch();else selectBaby(babies.filter(b=>b.state!=='tucked'&&b.state!=='carried').sort((a,z)=>dist(a,mom)-dist(z,mom))[0])}}});
+window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();pointerId=null;pointerMode=null});
+$('feed').addEventListener('click',feedNearest);$('jump').addEventListener('click',hop);wanderBtn.addEventListener('click',startWander);hutchBtn.addEventListener('click',goHutch);pauseBtn.addEventListener('click',togglePause);$('reset').addEventListener('click',freshGame);$('playAgain').addEventListener('click',freshGame);
+function steer(a,tx,ty,speed,dt,brake=true,accel=1150){
+  let wantX=0,wantY=0,dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);
+  if(speed>0&&d>.5){const v=brake?Math.min(speed,Math.sqrt(2*accel*d)):speed;wantX=dx/d*v;wantY=dy/d*v}
+  const vx=wantX-a.vx,vy=wantY-a.vy,dd=Math.hypot(vx,vy),k=dd?Math.min(1,accel*dt/dd):0;a.vx+=vx*k;a.vy+=vy*k;
+  if(brake&&speed>0&&d<Math.hypot(a.vx,a.vy)*dt+2&&d<14){a.x=tx;a.y=ty;a.vx=a.vy=0}
+  else {const p=allowed(a.x+a.vx*dt,a.y+a.vy*dt);if(Math.abs(p.x-a.x-a.vx*dt)>.1)a.vx=0;if(Math.abs(p.y-a.y-a.vy*dt)>.1)a.vy=0;a.x=p.x;a.y=p.y}
+  const v=Math.hypot(a.vx,a.vy);if(v>15&&Math.abs(a.vx)>15)a.face=a.vx>0?1:-1;
+  a.turn=approach(a.turn,a.face,dt*14);a.phase=(a.phase+v*dt/140)%1;a.runPhase=(a.runPhase+v*dt/205)%1;
+  if(v<10)a.idle+=dt;else a.idle=0;
+  return v
+}
+function updateCarrots(dt){
+  for(const c of carrots){
+    if(c.state==='air'){
+      c.age+=dt;const q=clamp(c.age/c.duration,0,1);c.x=lerp(c.fromX,c.toX,q);c.y=lerp(c.fromY,c.toY,q);c.z=90*(1-q)+137*4*q*(1-q);c.angle+=c.rotation*dt;
+      if(q===1){c.state='bounce';c.bounce=0;c.z=0;tone(250,.07,.017)}
+    }else if(c.state==='bounce'){
+      c.bounce+=dt;const f=Math.exp(-4.5*c.bounce),p=allowed(c.x+c.vx*f*dt,c.y+c.vy*f*dt);c.x=p.x;c.y=p.y;c.z=Math.abs(Math.sin(c.bounce*17))*37*Math.exp(-6*c.bounce);c.angle+=c.rotation*.45*f*dt;
+      if(c.bounce>=.68){c.z=0;c.state='ground'}
+    }
+  }
+}
+function interact(b){
+  if(mom.carrying!==null)return;
+  const need=stateNeed(b);
+  if(b.state==='sleeping'){pickUp(b,false);return}
+  if(b.state==='manic'){pickUp(b,true);return}
+  if(b.state==='drowsy'){mom.vx=mom.vy=0;return}
+  if(b.state!=='needs'||b.mode){mom.target=null;return}
+  if(need==='food'){tossFor(b);return}
+  mom.target=null;mom.vx=mom.vy=0;
+  if(need==='love'){b.mode='pet';b.actionTime=0;b.vx=b.vy=0;mom.action={kind:'pet',time:1.1};burst(b.x,b.y,'heart',5);setMood('A little love for '+b.name+'.',1.2);tone(630,.12)}
+  else if(need==='play'){b.mode='play';b.actionTime=0;b.roamGoal=null;mom.jump=0;setMood('Play tag with '+b.name+'!',2.65);tone(520,.18)}
+}
+function updateMom(dt){
+  if(mom.wander>0){mom.wander=Math.max(0,mom.wander-dt);refreshWander();if(mom.wander===0&&mom.target?.kind==='wander'){mom.target=null;setMood('A lovely little adventure!',1)}else if(mom.wander>0&&!mom.target){mom.wanderPause-=dt;if(mom.wanderPause<=0)chooseMomWander()}}
+  if(mom.action){mom.action.time-=dt;if(mom.action.time<=0)mom.action=null}
+  if(mom.jump>=0){mom.jump+=dt;if(mom.jump>.72)mom.jump=-1}
+  let dx=(keys.has('ArrowRight')||keys.has('KeyD')?1:0)-(keys.has('ArrowLeft')||keys.has('KeyA')?1:0),dy=(keys.has('ArrowDown')||keys.has('KeyS')?1:0)-(keys.has('ArrowUp')||keys.has('KeyW')?1:0);
+  let speed=0,tx=mom.x,ty=mom.y,brake=true,runIntent=false;
+  if(dx||dy){setWander(0);mom.target=null;selected=null;const n=Math.hypot(dx,dy);tx=mom.x+dx/n*180;ty=mom.y+dy/n*180;runIntent=keys.has('ShiftLeft')||keys.has('ShiftRight');speed=mom.carrying!==null?395:runIntent?505:345;brake=false}
+  else if(mom.target&&!mom.action){
+    const m=mom.target;
+    if(m.kind==='baby'){
+      const b=babies[m.id];
+      if(!b||b.state==='tucked'||b.state==='carried'){mom.target=null}
+      else{
+        const isManic=b.state==='manic',need=stateNeed(b),range=isManic?75:need==='food'?210:need==='sleep'?76:90;
+        tx=b.x;ty=b.y;speed=isManic?555:395;runIntent=isManic;const d=dist(mom,b);
+        if(d<=range){mom.face=b.x>=mom.x?1:-1;mom.turn=mom.face;interact(b);speed=0}
+      }
+    }else{tx=m.x;ty=m.y;speed=mom.carrying!==null?430:m.kind==='wander'?450:390;runIntent=m.kind==='wander';if(dist(mom,m)<16){
+      if(m.kind==='hutch'&&mom.carrying!==null)tuckIn();else{mom.target=null;mom.wanderPause=.23}speed=0
+    }}
+  }
+  if(mom.action)speed=0;
+  const v=steer(mom,tx,ty,speed,dt,brake,1660);
+  if(mom.carrying!==null&&dist(mom,HUTCH)<72&&(mom.target?.kind==='hutch'||dx||dy))tuckIn();
+  if(mom.carrying!==null)mom.pose='carry';
+  else if(mom.action)mom.pose=mom.action.kind;
+  else if(mom.jump>=0)mom.pose='jump';
+  else if(v>30&&(runIntent||v>405))mom.pose='run';
+  else mom.pose=v>12?'walk':'idle';
+}
+function newRoam(b){let p=allowed(b.x+(Math.random()-.5)*265,b.y+(Math.random()-.5)*195);if(p.x>1180&&p.y<455)p.y=478;return p}
+function chooseManic(b){let p=allowed(200+Math.random()*1190,400+Math.random()*435);if(dist(p,b)<240)p=allowed(b.x<770?1190:310,b.y<610?785:455);b.manicGoal=p;b.manicTimer=.5+Math.random()*.7}
+function updateBaby(b,dt){
+  if(b.state==='tucked')return;b.diamondFlash=Math.max(0,b.diamondFlash-dt);
+  if(b.state==='carried'){
+    if(b.sleepLeft!==null){b.sleepLeft-=dt;if(b.sleepLeft<=0)goManic(b)}
+    return
+  }
+  if(b.state==='drowsy'){
+    b.drowseTime+=dt;b.vx=b.vy=0;b.pose='drowsy';
+    if(b.drowseTime>=1.75){b.state='sleeping';b.sleepLeft=5;b.napTime=0;b.pose='sleep';setMood(b.name+' fell asleep — 5 seconds to tuck in!',2)}
+    return
+  }
+  if(b.state==='sleeping'){b.napTime+=dt;b.sleepLeft-=dt;b.pose='sleep';b.vx=b.vy=0;if(b.sleepLeft<=0)goManic(b);return}
+  if(b.state==='manic'){
+    b.manicTimer-=dt;if(!b.manicGoal||b.manicTimer<=0||dist(b,b.manicGoal)<45)chooseManic(b);
+    steer(b,b.manicGoal.x,b.manicGoal.y,430,dt,false,1900);b.pose='manic';return
+  }
+  let tx=b.x,ty=b.y,speed=0,scampering=false;
+  if(b.mode==='waitingCarrot'){
+    const c=carrots.find(c=>c.id===b.id);
+    if(!c){b.mode=null}
+    else if(c.state==='ground'){
+      tx=c.x;ty=c.y;speed=172;
+      if(dist(b,c)<31){carrots.splice(carrots.indexOf(c),1);b.mode='eat';b.actionTime=0;b.vx=b.vy=0;speed=0}
+    }
+  }else if(b.mode==='eat'){b.actionTime+=dt;b.pose='eat';b.vx=b.vy=0;if(b.actionTime>=1.4)satisfy(b,'food');return}
+  else if(b.mode==='pet'){b.actionTime+=dt;b.pose='pet';b.vx=b.vy=0;if(b.actionTime>=1.05)satisfy(b,'love');return}
+  else if(b.mode==='play'){
+    b.actionTime+=dt;const a=(b.actionTime*3.6+b.id*.7),r=120+18*Math.sin(b.actionTime*4),p=allowed(mom.x+Math.cos(a)*r,mom.y+Math.sin(a)*r*.55);
+    tx=p.x;ty=p.y;speed=275;scampering=true;
+    if(b.actionTime>2.65){satisfy(b,'play');speed=0}
+  }else{
+    const focused=mom.target?.kind==='baby'&&mom.target.id===b.id;
+    if(!focused){
+      if(!b.roamGoal){b.roamPause-=dt;if(b.roamPause<=0)b.roamGoal=newRoam(b)}
+      if(b.roamGoal){tx=b.roamGoal.x;ty=b.roamGoal.y;speed=65+b.id*5;if(dist(b,b.roamGoal)<12){b.roamGoal=null;b.roamPause=1.2+Math.random()*2;speed=0}}
+      // Gentle local separation so little ones don't pile up.
+      if(speed>0){let ax=0,ay=0;for(const z of babies){if(z.id===b.id||z.state==='tucked'||z.state==='carried')continue;let dx=b.x-z.x,dy=b.y-z.y,d=Math.hypot(dx,dy);if(d>0&&d<85){ax+=dx/d*(85-d);ay+=dy/d*(85-d)}}const p=allowed(tx+ax*1.1,ty+ay*1.1);tx=p.x;ty=p.y}
+    }
+  }
+  const v=steer(b,tx,ty,speed,dt,true,850);b.pose=v>13?(scampering?'scamper':'walk'):'idle';
+}
+function update(dt){
+  if(paused||won)return;time+=dt;updateCarrots(dt);updateMom(dt);for(const b of babies)updateBaby(b,dt);
+  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.life<=0)particles.splice(i,1)}
+  if(time>=statusUntil){const b=selected===null?null:babies[selected];if(mom.carrying!==null)setMood('Tap the hutch to tuck in '+babies[mom.carrying].name+'.');else if(b&&b.state==='manic')setMood('Chase and catch '+b.name+'!');else if(b&&b.state==='drowsy')setMood(b.name+' is getting sleepy.');else if(b&&b.state==='sleeping')setMood('Pick up '+b.name+' before time runs out!');else setMood('Tap a baby to help with its need.')}
+  updateHUD()
+}
+function shadow(x,y,rx,ry,opacity){ctx.save();ctx.translate(x,y);ctx.scale(Math.max(.1,rx),Math.max(.1,ry));const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(51,44,22,'+Math.max(0,opacity)+')');g.addColorStop(.48,'rgba(51,44,22,'+Math.max(0,opacity*.45)+')');g.addColorStop(1,'rgba(51,44,22,0)');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()}
+function rgb(hex){return parseInt(hex.slice(1,3),16)+','+parseInt(hex.slice(3,5),16)+','+parseInt(hex.slice(5,7),16)}
+function aura(x,y,w,h,need,pulse=0,colorOverride=null){
+  if(!need)return;const col=colorOverride||COLORS[need],z=rgb(col),a=.62+.06*Math.sin(time*4+pulse);
+  ctx.save();ctx.translate(x,y-h*.46);ctx.scale(w*.73+20,h*.68+18);const g=ctx.createRadialGradient(0,0,.13,0,0,1);g.addColorStop(0,'rgba('+z+',.02)');g.addColorStop(.46,'rgba('+z+','+a+')');g.addColorStop(.74,'rgba('+z+',.30)');g.addColorStop(1,'rgba('+z+',0)');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  ctx.save();ctx.strokeStyle=col;ctx.globalAlpha=.9;ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(x,y+4,w*.50+12,Math.max(9,w*.13),0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.42;ctx.lineWidth=9;ctx.stroke();ctx.restore()
+}
+function diamond(x,y,filled=true,col='#fff1a0',s=11){
+  ctx.save();ctx.translate(x,y);ctx.beginPath();ctx.moveTo(0,-s);ctx.lineTo(s*.73,0);ctx.lineTo(0,s);ctx.lineTo(-s*.73,0);ctx.closePath();ctx.fillStyle=filled?col:'rgba(255,255,255,.25)';ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle='#8f7138';ctx.stroke();if(filled){ctx.fillStyle='rgba(255,255,255,.66)';ctx.beginPath();ctx.moveTo(0,-s+2);ctx.lineTo(s*.48,0);ctx.lineTo(0,-1);ctx.lineTo(-s*.48,0);ctx.closePath();ctx.fill()}ctx.restore()
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function babyLabel(b,x,top,need){
+  const color=COLORS[need],n=b.met.length,center=x,dy=top-14;
+  for(let i=0;i<n;i++){const scale=b.diamondFlash>0&&i===n-1?11+5*Math.sin(Math.min(1,b.diamondFlash)*Math.PI):11;diamond(center+(i-(n-1)/2)*23,dy,true,'#fff0a4',scale)}
+  const text=need==='sleep'&&b.sleepLeft!==null?Math.ceil(Math.max(0,b.sleepLeft))+'s':ICON[need];
+  const y=dy-(n?25:9);ctx.save();ctx.font='bold 23px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const w=need==='sleep'&&b.sleepLeft!==null?54:36;
+  b.badgeBounds={x:center-w/2,y:y-15,w,h:30};roundRect(center-w/2,y-15,w,30,12);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2.6;ctx.stroke();ctx.fillStyle=need==='food'||need==='manic'?'white':'#213723';ctx.fillText(text,center,y+1);ctx.restore()
+}
+function drawSprite(a,f,scale,lift=0){
+  const depth=lerp(.70,1.13,clamp((a.y-388)/455,0,1)),s=depth*scale*f.scale,w=f.sw*s,h=f.sh*s,turnScale=.58+.42*Math.abs(a.turn),sign=a.turn>=0?1:-1;
+  ctx.save();ctx.translate(a.x,a.y-lift);ctx.scale(sign*turnScale,1);ctx.drawImage(f.img,f.sx,f.sy,f.sw,f.sh,-w*.5,-h,w,h);ctx.restore();
+  return{x:a.x-w*turnScale*.5,y:a.y-lift-h,w:w*turnScale,h,rawW:w}
+}
+function babyFrame(b){
+  let f=idle[0],lift=0;
+  if(b.state==='drowsy')f=drowse[Math.min(3,Math.floor(b.drowseTime/1.75*4))];
+  else if(b.state==='sleeping')f=sleeping[[0,1,0,2,1,3][Math.floor(b.napTime*2.3)%6]];
+  else if(b.state==='manic'){const q=b.runPhase;f=frantic[phase(q,4)];lift=Math.sin(Math.PI*q)*27}
+  else if(b.pose==='eat')f=eat[Math.min(3,Math.floor(b.actionTime/1.4*4))];
+  else if(b.pose==='pet')f=pet[Math.min(3,Math.floor(b.actionTime/1.05*4))];
+  else if(b.pose==='scamper'){const q=b.runPhase;f=scamper[phase(q,8)];lift=Math.sin(Math.PI*q)*20}
+  else if(b.pose==='walk'){f=walk[phase(b.phase,8)];lift=2*(1-Math.cos(b.phase*4*Math.PI))}
+  else f=idle[[0,0,0,0,1,0,2,2,3,2,0,0][Math.floor(b.idle*5)%12]];
+  return{f,lift}
+}
+function drawBaby(b){
+  if(b.state==='tucked'||b.state==='carried'){b.bounds=null;b.badgeBounds=null;return}
+  const{f,lift}=babyFrame(b),depth=lerp(.70,1.13,clamp((b.y-388)/455,0,1)),s=depth*.72*f.scale,w=f.sw*s,h=f.sh*s,need=stateNeed(b);
+  let tint=null;if(b.state==='drowsy'&&b.drowseTime<.75){const c1=COLORS[b.met[2]],c2=COLORS.sleep,q=clamp(b.drowseTime/.75,0,1);tint='#'+[1,3,5].map(i=>Math.round(lerp(parseInt(c1.slice(i,i+2),16),parseInt(c2.slice(i,i+2),16),q)).toString(16).padStart(2,'0')).join('')}aura(b.x,b.y,w,h,need,b.id,tint);shadow(b.x,b.y+2,35*depth,12*depth,.28);
+  b.bounds=drawSprite(b,f,.72,lift);
+  babyLabel(b,b.x,b.bounds.y,need);
+  if(selected===b.id||hovered===b.id){ctx.save();ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff8df';ctx.strokeStyle='rgba(52,55,32,.75)';ctx.lineWidth=4;ctx.strokeText(b.name,b.x,b.y+30);ctx.fillText(b.name,b.x,b.y+30);ctx.restore()}
+}
+function drawMother(){
+  let f=momIdle[0],lift=0;
+  if(mom.pose==='carry'){f=momCarry[Math.hypot(mom.vx,mom.vy)>15?phase(mom.phase,4):1]}
+  else if(mom.pose==='pet')f=momIdle[3];
+  else if(mom.pose==='toss')f=momIdle[3];
+  else if(mom.pose==='jump'){const q=clamp(mom.jump/.72,0,.99);f=momRun[Math.min(3,Math.floor(q*4))];lift=Math.sin(Math.PI*q)*82}
+  else if(mom.pose==='run'){let q=mom.runPhase;f=momRun[phase(q,4)];lift=Math.sin(Math.PI*q)*32}
+  else if(mom.pose==='walk'){f=momWalk[phase(mom.phase,4)];lift=2*(1-Math.cos(mom.phase*4*Math.PI))}
+  else f=momIdle[Math.floor(mom.idle*3)%13===8?1:0];
+  const d=lerp(.70,1.13,(mom.y-388)/455),s=d*.92*f.scale,w=f.sw*s,h=f.sh*s;
+  shadow(mom.x,mom.y+2,52*d,18*d,.40);ctx.save();ctx.strokeStyle='#fff6d0';ctx.lineWidth=4;ctx.globalAlpha=.87;ctx.beginPath();ctx.ellipse(mom.x,mom.y+4,w*.45+9,15*d,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+  const r=drawSprite(mom,f,.92,lift);
+  if(mom.carrying!==null){const b=babies[mom.carrying];babyLabel(b,mom.x,r.y,'sleep')}
+  else{ctx.save();ctx.textAlign='center';ctx.font='800 16px system-ui';ctx.fillStyle='#fff9d7';ctx.strokeStyle='#56663c';ctx.lineWidth=4;ctx.strokeText('MOMMY',mom.x,mom.y+26);ctx.fillText('MOMMY',mom.x,mom.y+26);ctx.restore()}
+}
+function drawCarrot(c){
+  const d=lerp(.72,1.08,clamp((c.y-388)/455,0,1)),air=clamp(c.z/230,0,1);shadow(c.x,c.y+8,29*d*(1-.3*air),11*d,.30*(1-.6*air));ctx.save();ctx.translate(c.x,c.y-c.z);ctx.scale(d*.84,d*.84);ctx.rotate(-.68+c.angle);
+  const g=ctx.createLinearGradient(-30,-18,18,15);g.addColorStop(0,'#ffc179');g.addColorStop(.5,'#ed913c');g.addColorStop(1,'#b96724');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-27,0);ctx.bezierCurveTo(-30,-5,2,-15,13,-14);ctx.bezierCurveTo(28,-14,30,13,13,14);ctx.bezierCurveTo(2,15,-30,5,-27,0);ctx.fill();ctx.strokeStyle='#af622c';ctx.lineWidth=2;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-10+i*9,-8-i);ctx.quadraticCurveTo(-5+i*9,-3-i,-7+i*9,1);ctx.stroke()}for(let i=0;i<3;i++){ctx.save();ctx.translate(20,0);ctx.rotate((i-1)*.47);ctx.fillStyle=['#87ad45','#729a39','#a7c85c'][i];ctx.beginPath();ctx.ellipse(15,0,17,5.5,0,0,Math.PI*2);ctx.fill();ctx.restore()}ctx.restore()
+}
+function drawParticle(p){ctx.save();ctx.translate(p.x,p.y);ctx.globalAlpha=clamp(p.life/.45,0,1);ctx.scale(p.size/20,p.size/20);ctx.fillStyle=p.color;if(p.kind==='heart'){ctx.beginPath();ctx.moveTo(0,6);ctx.bezierCurveTo(-23,-7,-6,-19,0,-8);ctx.bezierCurveTo(6,-19,23,-7,0,6);ctx.fill()}else{ctx.rotate(time*1.7);ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?4:13;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill()}ctx.restore()}
+function render(){
+  ctx.clearRect(0,0,W,H);
+  // The accessible landing zone is the grass at the entrance to the clay hutch.
+  ctx.save();ctx.globalAlpha=mom.carrying!==null?.92:.48;ctx.strokeStyle=mom.carrying!==null?'#fff5a8':'#fbf0c7';ctx.lineWidth=mom.carrying!==null?6:3;ctx.setLineDash([12,8]);ctx.beginPath();ctx.ellipse(HUTCH.x,HUTCH.y+5,69,24,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#fff9d9';ctx.strokeStyle='#63542d';ctx.lineWidth=4;ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.strokeText(mom.carrying!==null?'TAP HUTCH':'HUTCH',HUTCH.x,HUTCH.y+37);ctx.fillText(mom.carrying!==null?'TAP HUTCH':'HUTCH',HUTCH.x,HUTCH.y+37);ctx.restore();
+  if(mom.target&&mom.target.kind==='ground'){const p=mom.target;ctx.save();ctx.globalAlpha=.85;ctx.strokeStyle='#fff9ce';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(p.x,p.y,21+2*Math.sin(time*6),11,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
+  const objects=carrots.map(c=>({y:c.y,draw:()=>drawCarrot(c)}));for(const b of babies)if(b.state!=='tucked'&&b.state!=='carried')objects.push({y:b.y,draw:()=>drawBaby(b)});objects.push({y:mom.y,draw:drawMother});objects.sort((a,z)=>a.y-z.y).forEach(o=>o.draw());particles.forEach(drawParticle);
+}
+function resizeCanvas(){const r=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),pw=Math.max(1,Math.min(W,Math.round(r.width*dpr))),ph=Math.max(1,Math.round(pw*H/W));if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}ctx.setTransform(pw/W,0,0,ph/H,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';if(ready)render()}
+function frame(now){const dt=Math.min(.1,Math.max(0,(now-(last||now))/1000));last=now;if(ready){let remain=dt;while(remain>1e-6){const step=Math.min(remain,1/60);update(step);remain-=step}render()}requestAnimationFrame(frame)}
+function loadImage(img,src){return new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=src})}
+const SOURCES={"garden":"./garden.webp","baby":"./baby.webp","motion":"./motion.webp","expressions":"./expressions.webp","sleep":"./sleep.webp","mommy":"./mommy.webp"};
+Promise.all(Object.entries(images).map(([name,img])=>loadImage(img,SOURCES[name]))).then(()=>{scene.style.backgroundImage='url("'+images.garden.src+'")';scene.style.backgroundSize='100% 100%';ready=true;loading.hidden=true;freshGame();resizeCanvas();if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeCanvas).observe(canvas);window.addEventListener('resize',resizeCanvas);requestAnimationFrame(frame)}).catch(err=>{console.error(err);loading.textContent='The garden artwork could not load. Please reopen this game.'});
+
+</script>
+</body>
+</html>
