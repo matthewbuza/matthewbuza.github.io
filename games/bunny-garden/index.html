@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7eddb">
 <meta name="robots" content="noindex,nofollow">
-<title>Bunny Bedtime · v3.0</title>
+<title>Bunny Bedtime · v4.0</title>
 <style>
 :root{color-scheme:light;--ink:#3b4328;--paper:#f8efdc;--line:#c9bfa4;--food:#ff524e;--love:#fa8fc5;--play:#24dc82;--sleep:#57a5ff;--manic:#a44dff;--wood:#c9955e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%;background:#f8f0df;color:var(--ink)}
@@ -23,7 +23,7 @@ header p{margin:5px 0 0;color:#74775b;font-size:clamp(11px,1.35vw,14px);font-wei
 .legend{width:100%;display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap}
 .need{background:#fff9ed;border:1px solid #ddceb0;display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:99px;font-size:12px;font-weight:750;white-space:nowrap}
 .need i{width:13px;height:13px;display:inline-block;background:var(--aura);border-radius:50%;border:2px solid #fff9e9;box-shadow:0 0 0 1px var(--aura),0 0 8px var(--aura)}
-.need.manic{border-color:#c7a3ea}
+.need.manic{border-color:#c7a3ea}.need[hidden],.action[hidden]{display:none}#guitar:not(:disabled){background:#f2dfb3;border-color:#bf985d;color:#79522b;box-shadow:0 3px 0 #ceae7a}
 .infoline{display:flex;width:100%;gap:7px;align-items:stretch}
 .status,.inventory{font-size:13px;font-weight:750;padding:6px 11px;border-radius:10px;background:#fff9ed;border:1px solid #d8ceb3;color:#5a6647;min-height:28px;text-align:center;box-shadow:0 2px 8px #8c73480a}
 .status{flex:1}.inventory{color:#6e4b2d;white-space:nowrap;background:#f7e5c8}
@@ -58,21 +58,22 @@ canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-
 <main class="shell">
 <header><div><h1>Bunny Bedtime</h1><p id="modeLabel">Choose a game</p></div><div class="header-right"><div id="clock" class="clock" hidden>3:00</div><div id="progress" class="wood progress" role="status" aria-live="polite">Tucked in: 0</div></div></header>
 <div class="legend" aria-label="Bunny need indicators">
-<div class="need" style="--aura:var(--food)"><i></i> Food</div><div class="need" style="--aura:var(--love)"><i></i> Love</div><div class="need" style="--aura:var(--play)"><i></i> Play</div><div class="need" style="--aura:var(--sleep)"><i></i> Sleep</div><div class="need manic" style="--aura:var(--manic)"><i></i> Catch!</div>
+<div class="need" style="--aura:var(--food)"><i></i> Food</div><div class="need" style="--aura:var(--love)"><i></i> Love</div><div class="need" style="--aura:var(--play)"><i></i> Play</div><div class="need" style="--aura:var(--sleep)"><i></i> Sleep</div><div class="need manic" style="--aura:var(--manic)"><i></i> Catch!</div><div class="need" id="panicLegend" style="--aura:#171916" hidden><i></i> Panic!</div>
 </div>
-<div class="tutorial wood" id="tutorial" hidden><strong>Level 1 — Put your baby to sleep by providing everything they need.</strong><span id="tutorialTip">Collect a carrot from the basket.</span></div>
+<div class="tutorial wood" id="tutorial" hidden><strong id="tutorialTitle">Level 1 — Put your baby to sleep by providing everything they need.</strong><span id="tutorialTip">Collect a carrot from the basket.</span></div>
 <div class="infoline"><div class="status" id="mood" role="status" aria-live="polite">Waking up the garden…</div><div class="inventory" id="itemStatus">Empty paws</div></div>
 <div class="scene">
-<canvas id="garden" width="1536" height="1024" tabindex="0" aria-label="Interactive garden. Tap the carrot or ball basket to collect an item. Tap the red hungry baby or green playful baby to toss its item. Tap pink babies to pet, blue babies to pick up, and purple babies to catch. Tap the hutch to put them to bed."></canvas>
+<canvas id="garden" width="1536" height="1024" tabindex="0" aria-label="Interactive garden. Tap the carrot or ball basket to collect an item. Tap the red hungry baby or green playful baby to toss its item. Tap pink babies to pet, blue babies to pick up, and purple babies to catch. Tap the hutch to put them to bed. In Level 4, tap the guitar to soothe panicked babies."></canvas>
 <div class="loading" id="loading">Waking up the bunny family…</div>
 <div class="overlay" id="startPanel" hidden><div class="menu-card"><h2>Bunny Bedtime</h2><p>Choose how you want to play with Mommy Bunny.</p>
-<button class="mode-button" id="seasonStart" type="button"><span class="emoji">🌼</span><div><strong>Baby Season</strong><small>Three levels · 1, 3, then 10 babies</small></div></button>
+<button class="mode-button" id="seasonStart" type="button"><span class="emoji">🌼</span><div><strong>Baby Season</strong><small>Four levels · 1, 3, 10, then 5 babies + a surprise!</small></div></button>
 <button class="mode-button" id="freeStart" type="button"><span class="emoji">⏳</span><div><strong>Free Play</strong><small>Care for as many babies as you can in 3 minutes.</small></div></button></div></div>
 <div id="finishPanel" class="overlay" hidden><div class="menu-card"><div style="font-size:35px">🌙 🐰</div><h2 id="finishTitle">Sweet dreams!</h2><p id="finishText">All babies are tucked in.</p><div class="result-actions"><button type="button" id="nextBtn" class="action">Next level</button><button type="button" id="resultMenu" class="action">Main menu</button></div></div></div>
 </div>
 <div class="toolbar" aria-label="Mommy Bunny actions">
 <button class="action" id="feed" type="button"><span aria-hidden="true">🥕</span> Carrot</button>
 <button class="action" id="ball" type="button"><span aria-hidden="true">⚽</span> Ball</button>
+<button class="action" id="guitar" type="button" hidden disabled><span aria-hidden="true">🎸</span> <strong id="guitarLabel">Guitar</strong></button>
 <button class="action" id="jump" type="button"><span aria-hidden="true">🐾</span> Hop</button>
 <button class="action" id="wander" type="button" aria-pressed="false"><span aria-hidden="true">🌼</span><strong id="wanderLabel">Wander 10s</strong></button>
 <button class="action" id="hutch" type="button" disabled>Hutch</button>
@@ -80,23 +81,29 @@ canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-
 <button class="action" id="reset" type="button"><span aria-hidden="true">↺</span> Restart</button>
 <button class="action" id="menu" type="button">Menu</button>
 </div>
-<p class="tip">Tap the grass to move Mommy. Collect a carrot or ball from its basket, then tap the matching baby. Tap the hutch to tuck in sleeping babies. Keyboard: arrows/WASD, Shift run, E help, F carrot, B ball, Space hop.</p>
+<p class="tip">Tap the grass to move Mommy. Collect a carrot or ball from its basket, then tap the matching baby. Tap the hutch to tuck in sleeping babies. Keyboard: arrows/WASD, Shift run, E help, F carrot, B ball, Space hop. In Level 4, tap the guitar (G) to calm frightened babies.</p>
 </main>
 <script>
 
 "use strict";
 const canvas=document.getElementById("garden"),ctx=canvas.getContext("2d"),scene=canvas.parentElement;
-const W=1536,H=1024, images={garden:new Image(),baby:new Image(),motion:new Image(),expressions:new Image(),sleep:new Image(),mommy:new Image(),props:new Image()};
+const W=1536,H=1024, images={garden:new Image(),baby:new Image(),motion:new Image(),expressions:new Image(),sleep:new Image(),mommy:new Image(),props:new Image(),guitar:new Image(),panic:new Image(),dog:new Image()};
 const $=id=>document.getElementById(id),mood=$('mood'),progress=$('progress'),loading=$('loading'),wanderBtn=$('wander'),wanderLabel=$('wanderLabel'),hutchBtn=$('hutch'),pauseBtn=$('pause'),pauseLabel=$('pauseLabel'),finishPanel=$('finishPanel'),startPanel=$('startPanel'),modeLabel=$('modeLabel'),clock=$('clock'),itemStatus=$('itemStatus'),tutorial=$('tutorial'),tutorialTip=$('tutorialTip'),finishTitle=$('finishTitle'),finishText=$('finishText'),nextBtn=$('nextBtn');
-const COLORS={food:'#ff524e',love:'#fa8fc5',play:'#24dc82',sleep:'#57a5ff',manic:'#a44dff'};
-const ICON={food:'F',love:'♥',play:'P',sleep:'Zz',manic:'!'};
-const CARE={food:'Food',love:'Love',play:'Play',sleep:'Sleep',manic:'Catch'};
+const COLORS={food:'#ff524e',love:'#fa8fc5',play:'#24dc82',sleep:'#57a5ff',manic:'#a44dff',panic:'#171916',calm:'#91733c'};
+const ICON={food:'F',love:'♥',play:'P',sleep:'Zz',manic:'!',panic:'!',calm:'♪'};
+const CARE={food:'Food',love:'Love',play:'Play',sleep:'Sleep',manic:'Catch',panic:'Panic'};
 const HUTCH={x:1282,y:390},NAMES=['Clover','Pip','Daisy','Poppy','Pebble','Toffee','Mochi','Button','Hazel','Biscuit','Pumpkin','Nibbles','Bean','Snowdrop','Marshmallow'];
 const STATIONS={carrot:{x:305,y:413,w:121,h:140,label:'CARROTS'},ball:{x:820,y:412,w:141,h:106,label:'PLAY BALLS'}};
-const LEVEL_COUNTS=[1,3,10];
+const LEVEL_COUNTS=[1,3,10,5];
+const GUITAR={x:565,y:415,w:82,h:147,label:'GUITAR'};
+const CALM_CENTER={x:770,y:685},SONG_DURATION=9;
+const GUITAR_FRAMES=[[116,23,385,417],[559,23,829,417],[1003,24,1273,417],[1446,23,1716,417],[116,467,385,861],[559,468,829,861],[973,470,1247,861],[1441,537,1628,861]],PANIC_FRAMES=[[66,81,385,379],[483,69,822,382],[929,45,1299,323],[1398,87,1722,386],[59,520,398,824],[501,530,836,827],[941,452,1266,831],[1402,455,1709,837]],DOG_FRAMES=[[79,95,365,373],[495,95,815,366],[943,93,1263,373],[1408,94,1713,371],[62,558,388,804],[497,567,830,803],[936,541,1257,807],[1395,518,1698,810]];
 const clip=(img,box,scale=1)=>{const[l,t,r,b]=box,p=4;return{img,sx:l-p,sy:t-p,sw:r-l+p*2,sh:b-t+p*2,scale}};
 const group=(img,boxes,s=1)=>boxes.map(f=>clip(img,f,s));
 const props={carrot:clip(images.props,[61,22,647,700]),ball:clip(images.props,[765,240,1286,633]),sign:clip(images.props,[1375,224,2133,572])};
+const guitarPlaying=group(images.guitar,GUITAR_FRAMES.slice(0,7),.72),guitarProp=clip(images.guitar,GUITAR_FRAMES[7]);
+const panicRunning=group(images.panic,PANIC_FRAMES.slice(0,4),.60),panicBrake=group(images.panic,PANIC_FRAMES.slice(4,6),.60),calmSit=group(images.panic,PANIC_FRAMES.slice(6,8),.60);
+const dogFrames=group(images.dog,DOG_FRAMES,1);
 const idle=group(images.baby,[[121,8,241,257],[408,8,527,257],[696,15,822,258],[972,19,1106,258],[1273,9,1393,257]]);
 const oldRun=group(images.baby,[[85,532,263,730],[381,536,564,724],[675,520,846,689],[968,535,1134,720],[1266,533,1452,730]]);
 const walk=group(images.motion,[[101,15,237,292],[416,17,550,294],[729,17,862,294],[1043,20,1175,291],[94,332,243,588],[402,335,557,587],[715,327,874,586],[1027,324,1193,585]],.93);
@@ -117,9 +124,13 @@ const phase=(p,n)=>Math.min(n-1,Math.floor(((p%1+1)%1)*n));
 const allowed=(x,y)=>{y=clamp(y,388,843);let f=(y-388)/455;return {x:clamp(x,210-70*f,1322+65*f),y}};
 const keys=new Set(),babies=[],carrots=[],particles=[];
 let ready=false,paused=true,won=false,time=0,last=0,pointerId=null,pointerMode=null,selected=null,statusUntil=0,hovered=null,lastMood='',lastProgress='',lastWander=-1,audio=null;
+let scare=null;
 let gameMode='menu',level=1,goal=1,tuckedTotal=0,remaining=180,lastClock='',lastItem='',roundReason='';
 const mom={x:770,y:677,vx:0,vy:0,face:1,turn:1,phase:0,runPhase:0,idle:0,pose:'idle',target:null,carrying:null,item:null,action:null,wander:0,wanderPause:0,jump:-1};
-function stateNeed(b){return b.state==='needs'?b.order[b.met.length]:b.state==='manic'?'manic':b.state==='tucked'?null:'sleep'}
+function stateNeed(b){if(b.scared)return 'panic';return b.state==='needs'?b.order[b.met.length]:b.state==='manic'?'manic':b.state==='tucked'?null:'sleep'}
+function levelFour(){return gameMode==='season'&&level===4}
+function panicActive(){return !!scare&&['panic','guitarWalk','music'].includes(scare.stage)}
+function musicActive(){return !!scare&&scare.stage==='music'}
 function setMood(s,hold=0){if(s!==lastMood){mood.textContent=s;lastMood=s}statusUntil=time+hold}
 function setTarget(x,y,kind='ground',id=null){mom.target={...allowed(x,y),kind,id}}
 function setWander(secs){mom.wander=secs;if(secs===0&&mom.target?.kind==='wander')mom.target=null;refreshWander()}
@@ -130,17 +141,25 @@ function updateHUD(){
   if(msg!==lastProgress){progress.textContent=msg;lastProgress=msg}
   const c=mom.carrying===null?null:babies[mom.carrying];
   hutchBtn.disabled=!c||gameMode==='menu';hutchBtn.textContent=c?(c.sleepLeft!==null?'Hutch · '+Math.ceil(Math.max(0,c.sleepLeft))+'s':'Hutch · carry home'):'Hutch';
-  const item=mom.carrying!==null?'Holding a baby':mom.item==='carrot'?'Holding a carrot':mom.item==='ball'?'Holding a ball':'Empty paws';
+  const item=musicActive()?'Playing a lullaby':scare?.stage==='guitarWalk'?'Holding the guitar':mom.carrying!==null?'Holding a baby':mom.item==='carrot'?'Holding a carrot':mom.item==='ball'?'Holding a ball':'Empty paws';
   if(item!==lastItem){itemStatus.textContent=item;lastItem=item}
   const sec=Math.ceil(Math.max(0,remaining)),clockText=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
   clock.hidden=gameMode!=='free';if(clockText!==lastClock){clock.textContent=clockText;lastClock=clockText}
   clock.classList.toggle('urgent',gameMode==='free'&&remaining<=20);
-  modeLabel.textContent=gameMode==='season'?'Baby Season · Level '+level+' of 3':gameMode==='free'?'Free Play · 3 minutes':'Choose a game';
-  tutorial.hidden=!(gameMode==='season'&&level===1&&!won);
+  modeLabel.textContent=gameMode==='season'?'Baby Season · Level '+level+' of 4':gameMode==='free'?'Free Play · 3 minutes':'Choose a game';
+  tutorial.hidden=!(gameMode==='season'&&(level===1||level===4)&&!won);
+  $('panicLegend').hidden=!levelFour();$('guitar').hidden=!levelFour();$('guitar').disabled=!panicActive()||scare.stage!=='panic';
+  $('guitar').setAttribute('aria-pressed',String(musicActive()||scare?.stage==='guitarWalk'));
+  $('guitarLabel').textContent=musicActive()?'Singing…':scare?.stage==='guitarWalk'?'Guitar in paws':'Guitar';
+  $('tutorialTitle').textContent=levelFour()?'Level 4 — A surprise visitor!':'Level 1 — Put your baby to sleep by providing everything they need.';
+  if(levelFour()&&!won){
+    const m=scare?.stage;
+    tutorialTip.textContent=m==='approach'||m==='sniff'?'A puppy is sniffing outside the fence.':m==='panic'?'Everyone is frightened! Fetch the guitar to soothe them.':m==='guitarWalk'?'Mommy is finding a quiet spot to sing.':m==='music'?'Let the babies listen and gather around Mommy.':m==='done'?'The babies are calm. Finish their needs and tuck them in!':'Care for your five babies. Keep an eye on the fence.';
+  }
   updateTutorial();
 }
 function updateTutorial(){
- if(tutorial.hidden)return;const b=babies.find(b=>b.state!=='tucked');if(!b)return;
+ if(tutorial.hidden||levelFour())return;const b=babies.find(b=>b.state!=='tucked');if(!b)return;
  let message='Tap a baby to help it.';
  if(mom.carrying!==null)message='Tap the hutch to tuck your baby in!';
  else if(b.state==='manic')message='Tap the purple baby and chase it down!';
@@ -153,7 +172,7 @@ function updateTutorial(){
 }
 function makeBaby(x,y,order=null){
  const i=babies.length, permutations=[['food','love','play'],['love','play','food'],['play','food','love'],['food','play','love'],['love','food','play'],['play','love','food']];
- const b={id:i,name:NAMES[i%NAMES.length]+(i>=NAMES.length?' '+(Math.floor(i/NAMES.length)+1):''),x,y,vx:0,vy:0,face:i%2?1:-1,turn:i%2?1:-1,phase:0,runPhase:0,idle:i*.55,pose:'idle',order:order||[...permutations[i%permutations.length]],met:[],state:'needs',mode:null,actionTime:0,drowseTime:0,sleepLeft:null,napTime:0,roamGoal:null,roamPause:1.5+(i%5)*.5,manicGoal:null,manicTimer:0,bounds:null,badgeBounds:null,diamondFlash:0};
+ const b={id:i,name:NAMES[i%NAMES.length]+(i>=NAMES.length?' '+(Math.floor(i/NAMES.length)+1):''),x,y,vx:0,vy:0,face:i%2?1:-1,turn:i%2?1:-1,phase:0,runPhase:0,idle:i*.55,pose:'idle',order:order||[...permutations[i%permutations.length]],met:[],state:'needs',mode:null,actionTime:0,drowseTime:0,sleepLeft:null,napTime:0,roamGoal:null,roamPause:1.5+(i%5)*.5,manicGoal:null,manicTimer:0,bounds:null,badgeBounds:null,diamondFlash:0,scared:false,panicTarget:null,panicClock:0,calmIndex:0,calmAt:0};
  babies.push(b);return b;
 }
 function spawnReplacement(){
@@ -161,7 +180,7 @@ function spawnReplacement(){
  return makeBaby(p.x,p.y);
 }
 function clearRound(){
- babies.length=0;carrots.length=0;particles.length=0;keys.clear();
+ babies.length=0;carrots.length=0;particles.length=0;keys.clear();scare=null;
  Object.assign(mom,{x:770,y:677,vx:0,vy:0,face:1,turn:1,phase:0,runPhase:0,idle:0,pose:'idle',target:null,carrying:null,item:null,action:null,wander:0,wanderPause:0,jump:-1});
  selected=null;hovered=null;won=false;time=0;statusUntil=0;lastProgress='';lastWander=-1;lastMood='';lastClock='';lastItem='';tuckedTotal=0;remaining=180;roundReason='';pointerId=null;pointerMode=null;finishPanel.hidden=true;pauseLabel.textContent='Pause';pauseBtn.setAttribute('aria-pressed','false');refreshWander()
 }
@@ -169,20 +188,21 @@ function showMenu(){
  if(!ready)return;clearRound();gameMode='menu';paused=true;startPanel.hidden=false;finishPanel.hidden=true;updateHUD();setMood('Choose Baby Season or Free Play.');render()
 }
 function startGame(mode,l=1){
- if(!ready)return;clearRound();gameMode=mode;level=clamp(l,1,3);goal=mode==='season'?LEVEL_COUNTS[level-1]:5;paused=false;startPanel.hidden=true;finishPanel.hidden=true;
+ if(!ready)return;clearRound();gameMode=mode;level=clamp(l,1,4);goal=mode==='season'?LEVEL_COUNTS[level-1]:5;paused=false;startPanel.hidden=true;finishPanel.hidden=true;
  const starts=goal===1?[[560,660]]:goal===3?[[420,570],[780,540],[1090,745]]:goal===10?[[260,540],[520,520],[775,535],[1010,520],[1250,540],[235,780],[505,770],[760,795],[1030,780],[1270,780]]:[[340,545],[635,540],[1070,555],[415,785],[1135,785]];
  for(let i=0;i<goal;i++)makeBaby(starts[i][0],starts[i][1],i===0&&goal===1?['food','love','play']:null);
+ if(levelFour())scare={stage:'waiting',t:0,dogX:1340,dogY:232,dogFace:-1,dogPhase:0,barkClock:0,melodyClock:0,noteIndex:0,carrying:null,participants:[],priorItem:null,priorAction:null};
  updateHUD();setMood(mode==='season'?'Baby Season · Level '+level+' — care for '+goal+' '+(goal===1?'baby':'babies')+'.':'Free Play — care for as many babies as you can!',2);render()
 }
 function freshGame(){if(gameMode==='menu')showMenu();else startGame(gameMode,level)}
 function finishRound(reason){
  if(won)return;won=true;roundReason=reason;keys.clear();mom.target=null;setWander(0);mom.vx=mom.vy=0;finishPanel.hidden=false;
  if(gameMode==='free'){finishTitle.textContent="Time’s up!";finishText.textContent='You tucked in '+tuckedTotal+' '+(tuckedTotal===1?'baby':'babies')+' in 3 minutes.';nextBtn.textContent='Play again'}
- else if(level<3){finishTitle.textContent='Level '+level+' complete!';finishText.textContent='All '+goal+' '+(goal===1?'baby is':'babies are')+' tucked in. Ready for '+LEVEL_COUNTS[level]+' babies?';nextBtn.textContent='Next level'}
- else{finishTitle.textContent='Baby Season complete!';finishText.textContent='You tucked in all 10 babies. Sweet dreams!';nextBtn.textContent='Play again'}
+ else if(level<4){finishTitle.textContent='Level '+level+' complete!';finishText.textContent='All '+goal+' '+(goal===1?'baby is':'babies are')+' tucked in. Ready for '+LEVEL_COUNTS[level]+' babies?';nextBtn.textContent='Next level'}
+ else{finishTitle.textContent='Baby Season complete!';finishText.textContent='You cared for every baby, even when the puppy caused a fright. Sweet dreams!';nextBtn.textContent='Play again'}
  setMood(gameMode==='free'?'Free Play finished!':'Sweet dreams!',10);tone(780,.26,.035);updateHUD();
 }
-function nextRound(){if(!won)return;if(gameMode==='season'&&level<3)startGame('season',level+1);else startGame(gameMode,1)}
+function nextRound(){if(!won)return;if(gameMode==='season'&&level<4)startGame('season',level+1);else startGame(gameMode,1)}
 function tone(freq,duration,volume=.025){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.setValueAtTime(freq,audio.currentTime);o.frequency.exponentialRampToValueAtTime(freq*1.22,audio.currentTime+duration);g.gain.setValueAtTime(volume,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+duration);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+duration)}catch{}}
 function burst(x,y,kind='heart',n=5){for(let i=0;i<n;i++)particles.push({x:x+(Math.random()-.5)*70,y:y-75-Math.random()*40,vx:(Math.random()-.5)*65,vy:-50-Math.random()*70,life:.8+Math.random()*.7,size:13+Math.random()*13,kind,color:kind==='heart'?['#ff8bb7','#fbc4d9','#fff1a0'][i%3]:['#ffefa0','#fff9e7','#fac36a'][i%3]})}
 function satisfy(b,need){
@@ -194,6 +214,7 @@ function satisfy(b,need){
 }
 
 function selectBaby(b){
+ if(panicActive()){setMood(scare.stage==='panic'?'They are too frightened to catch. Get the guitar!':'Listen to Mommy’s lullaby.',1);return}
  if(!ready||paused||won||!b||b.state==='tucked'||b.state==='carried')return;
  if(mom.carrying!==null){goHutch();return}
  setWander(0);selected=b.id;
@@ -205,6 +226,8 @@ function selectBaby(b){
  mom.target={x:b.x,y:b.y,kind:'baby',id:b.id};setMood(b.name+': '+(need==='manic'?'catch that speedy bunny!':need==='sleep'?'pick up for bedtime.':need==='food'?'toss a carrot!':need==='play'?'toss the ball!':'a little love.'),1.2);
 }
 function getResource(kind){
+ if(kind==='guitar'){getGuitar();return}
+ if(panicActive()){setMood('The babies need the guitar right now.',1.5);return}
  if(!ready||paused||won||gameMode==='menu')return;
  if(mom.carrying!==null){setMood('Take the baby to the hutch first.',2);return}
  setWander(0);const station=STATIONS[kind];mom.target={...allowed(station.x,station.y+35),kind:'station',item:kind};
@@ -214,27 +237,27 @@ function collectResource(kind){
  mom.item=kind;mom.target=null;mom.vx=mom.vy=0;mom.action={kind:'collect',time:.28};
  setMood(kind==='carrot'?'Carrot ready! Tap a red baby.':'Ball ready! Tap a green baby.',2.2);tone(590,.10,.025)
 }
-function goHutch(){if(!ready||paused||won)return;if(mom.carrying===null){setMood('Pick up a sleepy blue or speedy purple bunny first.',2);return}setWander(0);setTarget(HUTCH.x,HUTCH.y,'hutch');setMood('Quick, carry baby to the hutch!',1.5)}
-function manualLead(x,y){if(!ready||paused||won)return;setWander(0);selected=null;setTarget(x,y,'ground');}
+function goHutch(){if(!ready||paused||won||panicActive())return;if(mom.carrying===null){setMood('Pick up a sleepy blue or speedy purple bunny first.',2);return}setWander(0);setTarget(HUTCH.x,HUTCH.y,'hutch');setMood('Quick, carry baby to the hutch!',1.5)}
+function manualLead(x,y){if(!ready||paused||won||musicActive()||scare?.stage==='guitarWalk')return;setWander(0);selected=null;setTarget(x,y,'ground');}
 
 function feedNearest(){
- if(!ready||paused||won)return;
+ if(!ready||paused||won||panicActive())return;
  if(mom.item!=='carrot'){getResource('carrot');return}
  const hungry=babies.filter(b=>b.state==='needs'&&stateNeed(b)==='food'&&!b.mode);
  if(!hungry.length){setMood('No hungry bunnies right now.',1.3);return}
  selectBaby(hungry.find(b=>b.id===selected)||hungry.sort((a,z)=>dist(a,mom)-dist(z,mom))[0])
 }
 function playNearest(){
- if(!ready||paused||won)return;
+ if(!ready||paused||won||panicActive())return;
  if(mom.item!=='ball'){getResource('ball');return}
  const playful=babies.filter(b=>b.state==='needs'&&stateNeed(b)==='play'&&!b.mode);
  if(!playful.length){setMood('No playful bunnies right now.',1.3);return}
  selectBaby(playful.find(b=>b.id===selected)||playful.sort((a,z)=>dist(a,mom)-dist(z,mom))[0])
 }
-function hop(){if(!ready||paused||won||mom.jump>=0||mom.carrying!==null)return;mom.jump=0;setMood('Whee!',.7);tone(470,.15)}
+function hop(){if(!ready||paused||won||panicActive()||mom.jump>=0||mom.carrying!==null)return;mom.jump=0;setMood('Whee!',.7);tone(470,.15)}
 function togglePause(){if(!ready||won)return;paused=!paused;keys.clear();pointerId=null;pointerMode=null;pauseLabel.textContent=paused?'Resume':'Pause';pauseBtn.setAttribute('aria-pressed',String(paused));setMood(paused?'Paused — take a little break.':'Let’s care for the babies!',.8)}
 function chooseMomWander(){let p=allowed(260+Math.random()*990,405+Math.random()*405);if(dist(p,mom)<220)p=allowed(mom.x<770?1100:430,mom.y<610?745:475);setTarget(p.x,p.y,'wander')}
-function startWander(){if(!ready||paused||won)return;if(mom.carrying!==null){goHutch();return}setWander(10);selected=null;mom.wanderPause=0;chooseMomWander();setMood('Mommy is exploring for 10 seconds.',1)}
+function startWander(){if(!ready||paused||won||panicActive())return;if(mom.carrying!==null){goHutch();return}setWander(10);selected=null;mom.wanderPause=0;chooseMomWander();setMood('Mommy is exploring for 10 seconds.',1)}
 
 function tossFor(b,kind){
  const need=kind==='carrot'?'food':'play';
@@ -255,19 +278,19 @@ function tuckIn(){
  if(mom.carrying===null)return;const b=babies[mom.carrying];b.state='tucked';b.sleepLeft=null;b.mode=null;b.bounds=null;b.badgeBounds=null;mom.carrying=null;mom.target=null;mom.action=null;selected=null;tuckedTotal++;
  burst(HUTCH.x,HUTCH.y,'star',9);setMood(b.name+' is cozy in the hutch!',2);tone(810,.18);updateHUD();
  if(gameMode==='free')spawnReplacement();
- else if(gameMode==='season'&&tuckedTotal>=goal)finishRound('level')
+ else if(gameMode==='season'&&tuckedTotal>=goal&&(!levelFour()||scare.stage==='done'))finishRound('level')
 }
 function goManic(b){
   if(b.state==='carried'){b.x=allowed(mom.x-mom.face*75,mom.y+15).x;b.y=allowed(mom.x-mom.face*75,mom.y+15).y;mom.carrying=null;mom.target=null;mom.action=null}
   b.state='manic';b.sleepLeft=null;b.mode=null;b.vx=b.vy=0;b.manicTimer=0;b.manicGoal=null;b.diamondFlash=0;setMood(b.name+' woke up! Catch the purple bunny!',2.8);tone(275,.22,.035);updateHUD()
 }
 function point(e){const r=canvas.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
-function babyAt(x,y){const list=babies.filter(b=>b.bounds&&b.state!=='tucked'&&b.state!=='carried').sort((a,z)=>z.y-a.y);const inside=(r,pad)=>r&&x>r.x-pad&&x<r.x+r.w+pad&&y>r.y-pad&&y<r.y+r.h+pad;return list.find(b=>inside(b.badgeBounds,8))||list.find(b=>inside(b.bounds,13))||null}
+function babyAt(x,y){const list=babies.filter(b=>b.bounds&&b.state!=='tucked'&&(b.state!=='carried'||b.scared)).sort((a,z)=>z.y-a.y);const inside=(r,pad)=>r&&x>r.x-pad&&x<r.x+r.w+pad&&y>r.y-pad&&y<r.y+r.h+pad;return list.find(b=>inside(b.badgeBounds,8))||list.find(b=>inside(b.bounds,13))||null}
 function inHutch(x,y){return x>1150&&y<430}
-function stationAt(x,y){return Object.keys(STATIONS).find(k=>{const q=STATIONS[k];return x>q.x-q.w*.65&&x<q.x+q.w*.65&&y>q.y-q.h-60&&y<q.y+38})||null}
+function stationAt(x,y){const stations=levelFour()?{...STATIONS,guitar:GUITAR}:STATIONS;return Object.keys(stations).find(k=>{const q=stations[k];return x>q.x-q.w*.65&&x<q.x+q.w*.65&&y>q.y-q.h-60&&y<q.y+38})||null}
 
 function pointerDown(e){
- if(!ready||paused||won||pointerId!==null||e.button>0)return;e.preventDefault();const[x,y]=point(e);pointerId=e.pointerId;try{canvas.setPointerCapture(pointerId)}catch{}canvas.focus({preventScroll:true});
+ if(!ready||paused||won||pointerId!==null||e.button>0)return;e.preventDefault();const[x,y]=point(e);pointerId=e.pointerId;try{canvas.setPointerCapture(pointerId)}catch{}canvas.focus({preventScroll:true});unlockAudio();
  const b=babyAt(x,y),station=stationAt(x,y);
  if(mom.carrying!==null&&inHutch(x,y)){pointerMode='action';goHutch()}
  else if(station){pointerMode='action';getResource(station)}
@@ -277,12 +300,12 @@ function pointerDown(e){
 function pointerMove(e){if(!ready||paused||won)return;const[x,y]=point(e);if(pointerId===e.pointerId){e.preventDefault();if(pointerMode==='lead'){if(mom.carrying!==null&&inHutch(x,y))goHutch();else manualLead(x,y)}}else if(e.pointerType==='mouse'){hovered=babyAt(x,y)?.id??null;canvas.style.cursor=hovered!==null||stationAt(x,y)||inHutch(x,y)?'pointer':'crosshair'}}
 function release(e){if(e.pointerId!==pointerId)return;try{canvas.releasePointerCapture(pointerId)}catch{}pointerId=null;pointerMode=null}
 canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('lostpointercapture',()=>{pointerId=null;pointerMode=null});
-const moveKeys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','Space','KeyE','KeyF','KeyB','Escape'];
-window.addEventListener('keydown',e=>{if(!moveKeys.includes(e.code))return;if(e.target?.tagName==='BUTTON'&&e.code==='Space')return;e.preventDefault();keys.add(e.code);if(!e.repeat){if(e.code==='Space')hop();if(e.code==='KeyF')feedNearest();if(e.code==='KeyB')playNearest();if(e.code==='Escape')togglePause();if(e.code==='KeyE'){if(mom.carrying!==null)goHutch();else selectBaby(babies.filter(b=>b.state!=='tucked'&&b.state!=='carried').sort((a,z)=>dist(a,mom)-dist(z,mom))[0])}}});
+const moveKeys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','Space','KeyE','KeyF','KeyB','KeyG','Escape'];
+window.addEventListener('keydown',e=>{if(!moveKeys.includes(e.code))return;if(e.target?.tagName==='BUTTON'&&e.code==='Space')return;e.preventDefault();keys.add(e.code);if(!e.repeat){if(e.code==='Space')hop();if(e.code==='KeyF')feedNearest();if(e.code==='KeyB')playNearest();if(e.code==='KeyG'){unlockAudio();getGuitar()}if(e.code==='Escape')togglePause();if(e.code==='KeyE'){if(mom.carrying!==null)goHutch();else selectBaby(babies.filter(b=>b.state!=='tucked'&&b.state!=='carried').sort((a,z)=>dist(a,mom)-dist(z,mom))[0])}}});
 window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();pointerId=null;pointerMode=null});
 
-$('feed').addEventListener('click',feedNearest);$('ball').addEventListener('click',playNearest);$('jump').addEventListener('click',hop);wanderBtn.addEventListener('click',startWander);hutchBtn.addEventListener('click',goHutch);pauseBtn.addEventListener('click',togglePause);$('reset').addEventListener('click',freshGame);
-$('seasonStart').addEventListener('click',()=>startGame('season',1));$('freeStart').addEventListener('click',()=>startGame('free',1));$('menu').addEventListener('click',showMenu);$('resultMenu').addEventListener('click',showMenu);nextBtn.addEventListener('click',nextRound);
+$('guitar').addEventListener('click',()=>{unlockAudio();getGuitar()});$('feed').addEventListener('click',feedNearest);$('ball').addEventListener('click',playNearest);$('jump').addEventListener('click',hop);wanderBtn.addEventListener('click',startWander);hutchBtn.addEventListener('click',goHutch);pauseBtn.addEventListener('click',togglePause);$('reset').addEventListener('click',freshGame);
+$('seasonStart').addEventListener('click',()=>{unlockAudio();startGame('season',1)});$('freeStart').addEventListener('click',()=>{unlockAudio();startGame('free',1)});$('menu').addEventListener('click',showMenu);$('resultMenu').addEventListener('click',showMenu);nextBtn.addEventListener('click',nextRound);
 function steer(a,tx,ty,speed,dt,brake=true,accel=1150){
   let wantX=0,wantY=0,dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);
   if(speed>0&&d>.5){const v=brake?Math.min(speed,Math.sqrt(2*accel*d)):speed;wantX=dx/d*v;wantY=dy/d*v}
@@ -320,6 +343,111 @@ function interact(b){
   mom.target=null;mom.vx=mom.vy=0;
   if(need==='love'){b.mode='pet';b.actionTime=0;b.vx=b.vy=0;mom.action={kind:'pet',time:1.1};burst(b.x,b.y,'heart',5);setMood('A little love for '+b.name+'.',1.2);tone(630,.12)}
 
+}
+// Level 4: a one-time scare, deliberately separate from each baby's care state.
+function unlockAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch{}}
+function barkSound(){
+ try{if(!audio||audio.state!=='running')return;
+ const at=audio.currentTime,dur=.23,sr=audio.sampleRate,buf=audio.createBuffer(1,Math.ceil(sr*dur),sr),samples=buf.getChannelData(0);
+ for(let i=0;i<samples.length;i++){let t=i/sr,env=Math.min(1,t*75)*Math.pow(1-t/dur,2.7);samples[i]=env*(.54*Math.sin(2*Math.PI*(195*t-95*t*t))+.26*Math.sin(2*Math.PI*420*t)+.20*(Math.random()*2-1))}
+ const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();src.buffer=buf;filter.type='lowpass';filter.frequency.value=1050;gain.gain.value=.11;src.connect(filter).connect(gain).connect(audio.destination);src.start(at)
+ }catch{}
+}
+// Original synthesized plucked-string lullaby. Short notes allow the pause control to stop the song naturally.
+const NOTES=[67,64,60,64,65,62,59,62,64,67,69,67,65,64,62,60,64,67,64,60,62,65,62,59,60,64,67,72];
+function pluck(midi,volume=.033,d=.62){
+ try{if(!audio||audio.state!=='running')return;const at=audio.currentTime,f=440*Math.pow(2,(midi-69)/12),out=audio.createGain();out.gain.setValueAtTime(.0001,at);out.gain.exponentialRampToValueAtTime(volume,at+.012);out.gain.exponentialRampToValueAtTime(.0001,at+d);out.connect(audio.destination);
+ for(const [ratio,amp] of [[1,1],[2,.20],[3,.075]]){const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=f*ratio;g.gain.value=amp;o.connect(g).connect(out);o.start(at);o.stop(at+d+.01)}
+ }catch{}
+}
+function hum(midi){
+ try{if(!audio||audio.state!=='running')return;
+  const at=audio.currentTime,f=440*Math.pow(2,(midi-69)/12),osc=audio.createOscillator(),filter=audio.createBiquadFilter(),g=audio.createGain();osc.type='sine';osc.frequency.setValueAtTime(f*.993,at);osc.frequency.linearRampToValueAtTime(f,at+.09);filter.type='lowpass';filter.frequency.value=1100;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.017,at+.10);g.gain.exponentialRampToValueAtTime(.0001,at+.39);osc.connect(filter).connect(g).connect(audio.destination);osc.start(at);osc.stop(at+.4);
+ }catch{}
+}
+function scareBabies(){
+ if(!scare||panicActive())return;
+ scare.stage='panic';scare.t=0;scare.barkClock=0;scare.carrying=mom.carrying;scare.priorItem=mom.item;scare.priorAction=mom.action;
+ scare.participants=babies.filter(b=>b.state!=='tucked').map(b=>b.id);
+ mom.target=null;mom.action=null;mom.carrying=null;mom.item=null;mom.jump=-1;mom.vx=mom.vy=0;selected=null;hovered=null;setWander(0);keys.clear();
+ for(const [i,id] of scare.participants.entries()){
+  const b=babies[id];if(b.state==='carried'){const p=allowed(mom.x-60,mom.y+20);b.x=p.x;b.y=p.y}
+  b.scared=true;b.panicTarget=null;b.panicClock=0;b.calmIndex=i;b.calmAt=i*.6+1.1;b.vx=b.vy=0;
+ }
+ setMood('Oh no! The puppy barked! Get the guitar to help all the babies.',10);barkSound();
+}
+function getGuitar(){
+ if(!ready||paused||won||!levelFour())return;
+ unlockAudio();
+ if(scare.stage!=='panic'){setMood(scare.stage==='waiting'||scare.stage==='approach'||scare.stage==='sniff'?'The guitar is ready if the babies get scared.':'Mommy is already soothing the babies.',1.8);return}
+ setWander(0);selected=null;mom.target={...allowed(GUITAR.x,GUITAR.y+38),kind:'guitar'};setMood('Fetch the guitar!',2);
+}
+function collectGuitar(){
+ scare.stage='guitarWalk';scare.t=0;mom.target={...CALM_CENTER,kind:'singSpot'};mom.vx=mom.vy=0;mom.action=null;setMood('Mommy has the guitar. Find a quiet spot to sing.',3);
+}
+function startLullaby(){
+ scare.stage='music';scare.t=0;scare.noteIndex=0;scare.melodyClock=0;mom.target=null;mom.vx=mom.vy=0;mom.face=1;mom.turn=1;keys.clear();
+ setMood('Listen to Mommy’s lullaby. The puppy is running away!',10);
+}
+function restoreBabies(){
+ scare.stage='done';scare.t=0;
+ for(const id of scare.participants){const b=babies[id];b.scared=false;b.panicTarget=null;b.roamGoal=null;b.roamPause=.6;b.vx=b.vy=0;
+  // No care progress, action state, sleep countdown, or diamond is modified by the panic.
+  if(b.state==='needs'){b.pose=b.mode==='eat'?'eat':b.mode==='pet'?'pet':'idle'}
+  else if(b.state==='manic'){b.manicGoal=null;b.manicTimer=0}
+  burst(b.x,b.y,'heart',3);
+ }
+ mom.carrying=scare.carrying;mom.item=scare.priorItem;mom.target=null;mom.action=null;mom.pose='idle';
+ setMood('Everyone is calm again! Their diamonds are just as you left them.',4);tone(587,.18,.025);
+ if(tuckedTotal>=goal)finishRound('level');
+}
+function updateScare(dt){
+ if(!levelFour()||!scare)return;
+ const e=scare;e.t+=dt;
+ if(e.stage==='waiting'){
+  // First completed care action, or 18 seconds of exploration, prompts the visitor.
+  if(babies.some(b=>b.met.length>0)||time>=18){e.stage='approach';e.t=0;e.dogX=1340;setMood('Look! A little puppy is coming to the fence.',3)}
+ }else if(e.stage==='approach'){
+  e.dogX=lerp(1340,1025,clamp(e.t/1.75,0,1));e.dogPhase+=dt*2.7;
+  if(e.t>=1.75){e.stage='sniff';e.t=0;setMood('The puppy is sniffing the fence…',2.2)}
+ }else if(e.stage==='sniff'){
+  e.dogX=1025-e.t*32;e.dogPhase+=dt*1.6;
+  if(e.t>=1.7)scareBabies();
+ }else if(e.stage==='panic'||e.stage==='guitarWalk'){
+  e.barkClock-=dt;if(e.barkClock<=0){e.barkClock=1.75;barkSound()}
+ }else if(e.stage==='music'){
+  e.dogX=Math.min(1600,e.dogX+430*dt);e.dogFace=1;e.dogPhase+=dt*5;
+  e.melodyClock-=dt;
+  if(e.melodyClock<=0&&e.noteIndex<NOTES.length){const i=e.noteIndex++;pluck(NOTES[i]);hum(NOTES[i]);if(i%4===0)pluck([48,53,48,55,48,53,55][Math.floor(i/4)%7],.024,.9);e.melodyClock+=.32;
+   if(i%2===0)particles.push({x:mom.x+(Math.random()-.5)*105,y:mom.y-165,vx:(Math.random()-.5)*34,vy:-60,life:1.5,size:25,kind:'note',color:'#fff4a5'});
+  }
+  if(e.t>=SONG_DURATION)restoreBabies();
+ }
+}
+function updateScaredBaby(b,dt){
+ b.panicClock-=dt;
+ const singing=musicActive(),q=singing?clamp((scare.t-b.calmAt)/2.6,0,1):0;
+ if(q>0){
+  const n=scare.participants.length,angle=-Math.PI/2+b.calmIndex*2*Math.PI/Math.max(1,n)+.60;
+  // Space the babies around Mommy on a wide oval; the far side stays visible behind her.
+  const p=allowed(mom.x+Math.cos(angle)*246,mom.y+Math.sin(angle)*145);
+  const speed=lerp(355,105,q),d=dist(b,p);
+  steer(b,p.x,p.y,d>12?speed:0,dt,true,1550);
+  if(d<20){b.face=mom.x>=b.x?1:-1;b.turn=approach(b.turn,b.face,dt*14)}
+ }else{
+  if(!b.panicTarget||b.panicClock<=0||dist(b,b.panicTarget)<40){let p=allowed(205+Math.random()*1130,430+Math.random()*390);if(dist(p,b)<200)p=allowed(b.x<770?1210:300,b.y<620?790:460);b.panicTarget=p;b.panicClock=.35+Math.random()*.55}
+  steer(b,b.panicTarget.x,b.panicTarget.y,475+35*(b.id%3),dt,false,2350);
+ }
+}
+function updatePanicMom(dt){
+ if(musicActive()){mom.vx=mom.vy=0;mom.pose='sing';return}
+ let tx=mom.x,ty=mom.y,speed=0;
+ if(scare.stage==='panic'){
+  const dx=(keys.has('ArrowRight')||keys.has('KeyD')?1:0)-(keys.has('ArrowLeft')||keys.has('KeyA')?1:0),dy=(keys.has('ArrowDown')||keys.has('KeyS')?1:0)-(keys.has('ArrowUp')||keys.has('KeyW')?1:0);
+  if(dx||dy){mom.target=null;tx+=dx*200;ty+=dy*200;speed=465}
+  else if(mom.target){tx=mom.target.x;ty=mom.target.y;speed=465;if(dist(mom,mom.target)<35){if(mom.target.kind==='guitar')collectGuitar();else mom.target=null;speed=0}}
+ }else{tx=CALM_CENTER.x;ty=CALM_CENTER.y;speed=430;if(dist(mom,CALM_CENTER)<20){startLullaby();speed=0}}
+ const v=steer(mom,tx,ty,speed,dt,true,1800);mom.pose=musicActive()?'sing':v>25?'walk':'idle';
 }
 function updateMom(dt){
   if(mom.wander>0){mom.wander=Math.max(0,mom.wander-dt);refreshWander();if(mom.wander===0&&mom.target?.kind==='wander'){mom.target=null;setMood('A lovely little adventure!',1)}else if(mom.wander>0&&!mom.target){mom.wanderPause-=dt;if(mom.wanderPause<=0)chooseMomWander()}}
@@ -400,17 +528,17 @@ function updateBaby(b,dt){
   const v=steer(b,tx,ty,speed,dt,true,850);b.pose=v>13?(scampering?'scamper':'walk'):'idle';
 }
 function update(dt){
-  if(paused||won||gameMode==='menu')return;time+=dt;if(gameMode==='free'){remaining=Math.max(0,remaining-dt);if(remaining<=0){remaining=0;finishRound('time');return}}updateCarrots(dt);updateMom(dt);for(const b of babies)updateBaby(b,dt);
+  if(paused||won||gameMode==='menu')return;time+=dt;updateScare(dt);if(gameMode==='free'){remaining=Math.max(0,remaining-dt);if(remaining<=0){remaining=0;finishRound('time');return}}if(panicActive()){updatePanicMom(dt);for(const b of babies)if(b.scared)updateScaredBaby(b,dt)}else{updateCarrots(dt);updateMom(dt);for(const b of babies)updateBaby(b,dt)};
   for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.life<=0)particles.splice(i,1)}
-  if(time>=statusUntil){const b=selected===null?null:babies[selected];if(mom.carrying!==null)setMood('Tap the hutch to tuck in '+babies[mom.carrying].name+'.');else if(b&&b.state==='manic')setMood('Chase and catch '+b.name+'!');else if(b&&b.state==='drowsy')setMood(b.name+' is getting sleepy.');else if(b&&b.state==='sleeping')setMood('Pick up '+b.name+' before time runs out!');else if(mom.item==='carrot')setMood('Carrot ready — tap a red baby.');else if(mom.item==='ball')setMood('Ball ready — tap a green baby.');else setMood('Tap a baby or collect a carrot or ball.')}
+  if(panicActive()){if(time>=statusUntil)setMood(scare.stage==='panic'?'Fetch the guitar to soothe the frightened babies.':scare.stage==='guitarWalk'?'Mommy is finding a quiet place to sing.':'The babies are gathering around Mommy.',1)}else if(time>=statusUntil){const b=selected===null?null:babies[selected];if(mom.carrying!==null)setMood('Tap the hutch to tuck in '+babies[mom.carrying].name+'.');else if(b&&b.state==='manic')setMood('Chase and catch '+b.name+'!');else if(b&&b.state==='drowsy')setMood(b.name+' is getting sleepy.');else if(b&&b.state==='sleeping')setMood('Pick up '+b.name+' before time runs out!');else if(mom.item==='carrot')setMood('Carrot ready — tap a red baby.');else if(mom.item==='ball')setMood('Ball ready — tap a green baby.');else setMood('Tap a baby or collect a carrot or ball.')}
   updateHUD()
 }
 function shadow(x,y,rx,ry,opacity){ctx.save();ctx.translate(x,y);ctx.scale(Math.max(.1,rx),Math.max(.1,ry));const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(51,44,22,'+Math.max(0,opacity)+')');g.addColorStop(.48,'rgba(51,44,22,'+Math.max(0,opacity*.45)+')');g.addColorStop(1,'rgba(51,44,22,0)');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()}
 function rgb(hex){return parseInt(hex.slice(1,3),16)+','+parseInt(hex.slice(3,5),16)+','+parseInt(hex.slice(5,7),16)}
-function aura(x,y,w,h,need,pulse=0,colorOverride=null){
+function aura(x,y,w,h,need,pulse=0,colorOverride=null,opacity=1){
   if(!need)return;const col=colorOverride||COLORS[need],z=rgb(col),a=.62+.06*Math.sin(time*4+pulse);
-  ctx.save();ctx.translate(x,y-h*.46);ctx.scale(w*.73+20,h*.68+18);const g=ctx.createRadialGradient(0,0,.13,0,0,1);g.addColorStop(0,'rgba('+z+',.02)');g.addColorStop(.46,'rgba('+z+','+a+')');g.addColorStop(.74,'rgba('+z+',.30)');g.addColorStop(1,'rgba('+z+',0)');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
-  ctx.save();ctx.strokeStyle=col;ctx.globalAlpha=.9;ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(x,y+4,w*.50+12,Math.max(9,w*.13),0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.42;ctx.lineWidth=9;ctx.stroke();ctx.restore()
+  ctx.save();ctx.globalAlpha=opacity;ctx.translate(x,y-h*.46);ctx.scale(w*.73+20,h*.68+18);const g=ctx.createRadialGradient(0,0,.13,0,0,1);g.addColorStop(0,'rgba('+z+',.02)');g.addColorStop(.46,'rgba('+z+','+a+')');g.addColorStop(.74,'rgba('+z+',.30)');g.addColorStop(1,'rgba('+z+',0)');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  ctx.save();ctx.strokeStyle=col;ctx.globalAlpha=.9*opacity;ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(x,y+4,w*.50+12,Math.max(9,w*.13),0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.42*opacity;ctx.lineWidth=9;ctx.stroke();ctx.restore()
 }
 function diamond(x,y,filled=true,col='#fff1a0',s=11){
   ctx.save();ctx.translate(x,y);ctx.beginPath();ctx.moveTo(0,-s);ctx.lineTo(s*.73,0);ctx.lineTo(0,s);ctx.lineTo(-s*.73,0);ctx.closePath();ctx.fillStyle=filled?col:'rgba(255,255,255,.25)';ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle='#8f7138';ctx.stroke();if(filled){ctx.fillStyle='rgba(255,255,255,.66)';ctx.beginPath();ctx.moveTo(0,-s+2);ctx.lineTo(s*.48,0);ctx.lineTo(0,-1);ctx.lineTo(-s*.48,0);ctx.closePath();ctx.fill()}ctx.restore()
@@ -421,7 +549,7 @@ function babyLabel(b,x,top,need){
   for(let i=0;i<n;i++){const scale=b.diamondFlash>0&&i===n-1?11+5*Math.sin(Math.min(1,b.diamondFlash)*Math.PI):11;diamond(center+(i-(n-1)/2)*23,dy,true,'#fff0a4',scale)}
   const text=need==='sleep'&&b.sleepLeft!==null?Math.ceil(Math.max(0,b.sleepLeft))+'s':ICON[need];
   const y=dy-(n?25:9);ctx.save();ctx.font='bold 23px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const w=need==='sleep'&&b.sleepLeft!==null?54:36;
-  b.badgeBounds={x:center-w/2,y:y-15,w,h:30};roundRect(center-w/2,y-15,w,30,12);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2.6;ctx.stroke();ctx.fillStyle=need==='food'||need==='manic'?'white':'#213723';ctx.fillText(text,center,y+1);ctx.restore()
+  b.badgeBounds={x:center-w/2,y:y-15,w,h:30};roundRect(center-w/2,y-15,w,30,12);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2.6;ctx.stroke();ctx.fillStyle=need==='food'||need==='manic'||need==='panic'?'white':'#213723';ctx.fillText(text,center,y+1);ctx.restore()
 }
 function drawSprite(a,f,scale,lift=0){
   const depth=lerp(.70,1.13,clamp((a.y-388)/455,0,1)),s=depth*scale*f.scale,w=f.sw*s,h=f.sh*s,turnScale=.58+.42*Math.abs(a.turn),sign=a.turn>=0?1:-1;
@@ -430,6 +558,13 @@ function drawSprite(a,f,scale,lift=0){
 }
 function babyFrame(b){
   let f=idle[0],lift=0;
+  if(b.scared){
+   const p=musicActive()?clamp((scare.t-b.calmAt)/2.6,0,1):0,q=b.runPhase;
+   if(p<.42){f=panicRunning[phase(q,4)];lift=Math.sin(Math.PI*q)*30}
+   else if(p<.89){f=panicBrake[phase(q,2)];lift=5+4*Math.sin(Math.PI*q)}
+   else f=calmSit[Math.floor(scare.t*2.5+b.id)%2];
+   return {f,lift}
+  }
   if(b.state==='drowsy')f=drowse[Math.min(3,Math.floor(b.drowseTime/1.75*4))];
   else if(b.state==='sleeping')f=sleeping[[0,1,0,2,1,3][Math.floor(b.napTime*2.3)%6]];
   else if(b.state==='manic'){const q=b.runPhase;f=frantic[phase(q,4)];lift=Math.sin(Math.PI*q)*27}
@@ -442,16 +577,17 @@ function babyFrame(b){
 }
 function babyScale(){return gameMode==='season'&&goal===10?.65:.72}
 function drawBaby(b){
-  if(b.state==='tucked'||b.state==='carried'){b.bounds=null;b.badgeBounds=null;return}
+  if(b.state==='tucked'||(b.state==='carried'&&!b.scared)){b.bounds=null;b.badgeBounds=null;return}
   const{f,lift}=babyFrame(b),depth=lerp(.70,1.13,clamp((b.y-388)/455,0,1)),s=depth*babyScale()*f.scale,w=f.sw*s,h=f.sh*s,need=stateNeed(b);
-  let tint=null;if(b.state==='drowsy'&&b.drowseTime<.75){const c1=COLORS[b.met[2]],c2=COLORS.sleep,q=clamp(b.drowseTime/.75,0,1);tint='#'+[1,3,5].map(i=>Math.round(lerp(parseInt(c1.slice(i,i+2),16),parseInt(c2.slice(i,i+2),16),q)).toString(16).padStart(2,'0')).join('')}aura(b.x,b.y,w,h,need,b.id,tint);shadow(b.x,b.y+2,35*depth,12*depth,.28);
+  let tint=null;if(!b.scared&&b.state==='drowsy'&&b.drowseTime<.75){const c1=COLORS[b.met[2]],c2=COLORS.sleep,q=clamp(b.drowseTime/.75,0,1);tint='#'+[1,3,5].map(i=>Math.round(lerp(parseInt(c1.slice(i,i+2),16),parseInt(c2.slice(i,i+2),16),q)).toString(16).padStart(2,'0')).join('')}const panicFade=b.scared&&musicActive()?1-clamp((scare.t-b.calmAt)/2.6,0,1):1;aura(b.x,b.y,w,h,need,b.id,tint,panicFade);shadow(b.x,b.y+2,35*depth,12*depth,.28);
   b.bounds=drawSprite(b,f,babyScale(),lift);
-  babyLabel(b,b.x,b.bounds.y,need);
+  babyLabel(b,b.x,b.bounds.y,b.scared&&musicActive()&&panicFade<.12?'calm':need);
   if(selected===b.id||hovered===b.id){ctx.save();ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff8df';ctx.strokeStyle='rgba(52,55,32,.75)';ctx.lineWidth=4;ctx.strokeText(b.name,b.x,b.y+30);ctx.fillText(b.name,b.x,b.y+30);ctx.restore()}
 }
 function drawMother(){
   let f=momIdle[0],lift=0;
-  if(mom.pose==='carry'){f=momCarry[Math.hypot(mom.vx,mom.vy)>15?phase(mom.phase,4):1]}
+  if(mom.pose==='sing'){f=guitarPlaying[[0,1,2,3,4,5,6,2][Math.floor(scare.t*7)%8]]}
+  else if(mom.pose==='carry'){f=momCarry[Math.hypot(mom.vx,mom.vy)>15?phase(mom.phase,4):1]}
   else if(mom.pose==='pet')f=momIdle[3];
   else if(mom.pose==='toss'||mom.pose==='collect')f=momIdle[3];
   else if(mom.pose==='jump'){const q=clamp(mom.jump/.72,0,.99);f=momRun[Math.min(3,Math.floor(q*4))];lift=Math.sin(Math.PI*q)*82}
@@ -461,7 +597,8 @@ function drawMother(){
   const d=lerp(.70,1.13,(mom.y-388)/455),s=d*.92*f.scale,w=f.sw*s,h=f.sh*s;
   shadow(mom.x,mom.y+2,52*d,18*d,.40);ctx.save();ctx.strokeStyle='#fff6d0';ctx.lineWidth=4;ctx.globalAlpha=.87;ctx.beginPath();ctx.ellipse(mom.x,mom.y+4,w*.45+9,15*d,0,0,Math.PI*2);ctx.stroke();ctx.restore();
   const r=drawSprite(mom,f,.92,lift);
-  if(mom.item&&mom.carrying===null){const x=mom.x+(mom.face>=0?1:-1)*w*.25,y=mom.y-lift-h*.33;ctx.save();ctx.translate(x,y);ctx.scale(d*.68,d*.68);if(mom.item==='ball')ballShape(0);else carrotShape(-.2);ctx.restore()}
+  if(scare?.stage==='guitarWalk'){const gw=65*d,gh=gw*guitarProp.sh/guitarProp.sw;drawProp(guitarProp,mom.x+mom.face*45*d,mom.y-20*d,gw,gh)}
+  else if(mom.item&&mom.carrying===null){const x=mom.x+(mom.face>=0?1:-1)*w*.25,y=mom.y-lift-h*.33;ctx.save();ctx.translate(x,y);ctx.scale(d*.68,d*.68);if(mom.item==='ball')ballShape(0);else carrotShape(-.2);ctx.restore()}
   if(mom.carrying!==null){const b=babies[mom.carrying];babyLabel(b,mom.x,r.y,'sleep')}
   else{ctx.save();ctx.textAlign='center';ctx.font='800 16px system-ui';ctx.fillStyle='#fff9d7';ctx.strokeStyle='#56663c';ctx.lineWidth=4;ctx.strokeText('MOMMY',mom.x,mom.y+26);ctx.fillText('MOMMY',mom.x,mom.y+26);ctx.restore()}
 }
@@ -484,7 +621,15 @@ function woodSign(x,y,w,h,label,fs=17){
  drawProp(props.sign,x,y,w,h);ctx.save();ctx.fillStyle='#623b20';ctx.font='bold '+fs+'px "Comic Sans MS","Bradley Hand",cursive,system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y-h/2+1);ctx.restore()
 }
 function drawStations(){
- for(const [key,q] of Object.entries(STATIONS)){
+ const stations=levelFour()?{...STATIONS,guitar:GUITAR}:STATIONS;
+ for(const [key,q] of Object.entries(stations)){
+  if(key==='guitar'){
+   // Leave the wooden sign at the station while Mommy has the guitar.
+   if(!panicActive()||scare.stage==='panic'){shadow(q.x,q.y+2,q.w*.45,11,.30);drawProp(guitarProp,q.x,q.y,q.w,q.h)}
+   woodSign(q.x,q.y-q.h-1,140,49,q.label,17);
+   if(scare.stage==='panic'){ctx.save();ctx.strokeStyle='#fff8ad';ctx.lineWidth=5;ctx.globalAlpha=.75+.2*Math.sin(time*7);ctx.beginPath();ctx.ellipse(q.x,q.y+2,55,17,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
+   continue
+  }
   shadow(q.x,q.y+2,q.w*.46,q.w*.12,.27);drawProp(props[key],q.x,q.y,q.w,q.h);
   woodSign(q.x,q.y-q.h-1,Math.max(130,q.w+20),49,q.label,17);
   if(mom.target?.kind==='station'&&mom.target.item===key){ctx.save();ctx.strokeStyle='#fff5b8';ctx.globalAlpha=.8;ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(q.x,q.y+5,q.w*.55,17,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
@@ -501,19 +646,31 @@ function drawHutchBabies(){
  }
  woodSign(1322,99,205,88,gameMode==='season'?tuckedTotal+'/'+goal:String(tuckedTotal),33)
 }
-function drawParticle(p){ctx.save();ctx.translate(p.x,p.y);ctx.globalAlpha=clamp(p.life/.45,0,1);ctx.scale(p.size/20,p.size/20);ctx.fillStyle=p.color;if(p.kind==='heart'){ctx.beginPath();ctx.moveTo(0,6);ctx.bezierCurveTo(-23,-7,-6,-19,0,-8);ctx.bezierCurveTo(6,-19,23,-7,0,6);ctx.fill()}else{ctx.rotate(time*1.7);ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?4:13;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill()}ctx.restore()}
+function drawParticle(p){ctx.save();ctx.translate(p.x,p.y);ctx.globalAlpha=clamp(p.life/.45,0,1);ctx.scale(p.size/20,p.size/20);ctx.fillStyle=p.color;if(p.kind==='note'){ctx.font='bold 32px system-ui';ctx.strokeStyle='#886932';ctx.lineWidth=2;ctx.strokeText('♪',0,0);ctx.fillText('♪',0,0)}else if(p.kind==='heart'){ctx.beginPath();ctx.moveTo(0,6);ctx.bezierCurveTo(-23,-7,-6,-19,0,-8);ctx.bezierCurveTo(6,-19,23,-7,0,6);ctx.fill()}else{ctx.rotate(time*1.7);ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?4:13;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill()}ctx.restore()}
+function drawDog(){
+ if(!levelFour()||!scare||scare.stage==='waiting'||scare.stage==='done'||scare.dogX>1435)return;
+ const e=scare;
+ const f=e.stage==='approach'||e.stage==='music'?dogFrames[phase(e.dogPhase,4)]:e.stage==='sniff'?dogFrames[4+phase(e.dogPhase,2)]:dogFrames[6+(Math.floor(time*6)%2)];
+ const h=144,w=f.sw/f.sh*h,x=e.dogX,y=e.dogY;
+ // Clip to the space behind the top fence and hutch: the dog never enters the pen.
+ ctx.save();ctx.beginPath();ctx.rect(385,0,780,232);ctx.clip();
+ ctx.translate(x,y);ctx.scale(e.dogFace,1);ctx.drawImage(f.img,f.sx,f.sy,f.sw,f.sh,-w/2,-h,w,h);ctx.restore();
+ if((e.stage==='panic'||e.stage==='guitarWalk')&&e.barkClock>1.1){
+  ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='#fff0d1';ctx.strokeStyle='#7b5636';ctx.lineWidth=3;roundRect(x-144,Math.max(30,y-h-20),119,43,12);ctx.fill();ctx.stroke();ctx.fillStyle='#70432a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='850 22px system-ui';ctx.fillText('Woof!',x-84,Math.max(30,y-h-20)+22);ctx.restore();
+ }
+}
 function render(){
   ctx.clearRect(0,0,W,H);
-  drawHutchBabies();drawStations();
+  drawDog();drawHutchBabies();drawStations();
   // The accessible landing zone is the grass at the entrance to the clay hutch.
   ctx.save();ctx.globalAlpha=mom.carrying!==null?.92:.48;ctx.strokeStyle=mom.carrying!==null?'#fff5a8':'#fbf0c7';ctx.lineWidth=mom.carrying!==null?6:3;ctx.setLineDash([12,8]);ctx.beginPath();ctx.ellipse(HUTCH.x,HUTCH.y+5,69,24,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#fff9d9';ctx.strokeStyle='#63542d';ctx.lineWidth=4;ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.strokeText(mom.carrying!==null?'TAP HUTCH':'HUTCH',HUTCH.x,HUTCH.y+37);ctx.fillText(mom.carrying!==null?'TAP HUTCH':'HUTCH',HUTCH.x,HUTCH.y+37);ctx.restore();
   if(mom.target&&mom.target.kind==='ground'){const p=mom.target;ctx.save();ctx.globalAlpha=.85;ctx.strokeStyle='#fff9ce';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(p.x,p.y,21+2*Math.sin(time*6),11,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
-  const objects=carrots.map(c=>({y:c.y,draw:()=>drawCarrot(c)}));for(const b of babies)if(b.state!=='tucked'&&b.state!=='carried')objects.push({y:b.y,draw:()=>drawBaby(b)});objects.push({y:mom.y,draw:drawMother});objects.sort((a,z)=>a.y-z.y).forEach(o=>o.draw());particles.forEach(drawParticle);
+  const objects=carrots.map(c=>({y:c.y,draw:()=>drawCarrot(c)}));for(const b of babies)if(b.state!=='tucked'&&(b.state!=='carried'||b.scared))objects.push({y:b.y,draw:()=>drawBaby(b)});objects.push({y:mom.y,draw:drawMother});objects.sort((a,z)=>a.y-z.y).forEach(o=>o.draw());particles.forEach(drawParticle);
 }
 function resizeCanvas(){const r=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),pw=Math.max(1,Math.min(W,Math.round(r.width*dpr))),ph=Math.max(1,Math.round(pw*H/W));if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}ctx.setTransform(pw/W,0,0,ph/H,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';if(ready)render()}
 function frame(now){const dt=Math.min(.1,Math.max(0,(now-(last||now))/1000));last=now;if(ready){let remain=dt;while(remain>1e-6){const step=Math.min(remain,1/60);update(step);remain-=step}render()}requestAnimationFrame(frame)}
 function loadImage(img,src){return new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=src})}
-const SOURCES={"garden":"./garden.webp","baby":"./baby.webp","motion":"./motion.webp","expressions":"./expressions.webp","sleep":"./sleep.webp","mommy":"./mommy.webp","props":"./props.webp"};
+const SOURCES={"garden":"garden.webp","baby":"baby.webp","motion":"motion.webp","expressions":"expressions.webp","sleep":"sleep.webp","mommy":"mommy.webp","props":"props.webp","guitar":"guitar.webp?v=4.0","panic":"panic.webp?v=4.0","dog":"dog.webp?v=4.0"};
 Promise.all(Object.entries(images).map(([name,img])=>loadImage(img,SOURCES[name]))).then(()=>{scene.style.backgroundImage='url("'+images.garden.src+'")';scene.style.backgroundSize='100% 100%';ready=true;loading.hidden=true;showMenu();resizeCanvas();if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeCanvas).observe(canvas);window.addEventListener('resize',resizeCanvas);requestAnimationFrame(frame)}).catch(err=>{console.error(err);loading.textContent='The garden artwork could not load. Please reopen this game.'});
 
 
