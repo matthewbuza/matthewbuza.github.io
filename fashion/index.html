@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Petal • Fashion Studio 1.1</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Petal • Fashion Studio 1.2</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#393450;font:14px system-ui;background:white;overflow:hidden}header,nav,.row{display:flex;align-items:center;gap:8px}header{padding:0 3%;height:62px;border-bottom:1px solid #eeeaf6}strong{font:italic bold 30px Georgia;letter-spacing:-1px;color:#65519a}strong span{color:#ef86ab}button,select,input{font:inherit;color:inherit;border:0;border-radius:13px;background:#f5f3fb;padding:9px;cursor:pointer;font-weight:600}button:hover,button.active{background:#eae2ff;color:#6443a4}button:disabled{opacity:.4}#name{width: min(28vw,250px);background:white;cursor:text;font-size:16px}#name:hover{background:#faf7ff}#status{color:#438378;font-size:12px;margin-right:auto}nav{height:91px;justify-content:safe center;overflow:auto;padding:0 10px}nav button{min-width:78px;font-size:12px;background:white;padding:6px;position:relative}nav svg{display:block;margin:auto;height:43px}nav .on:after{content:'';position:absolute;right:7px;top:7px;width:7px;height:7px;background:#55bda8;border-radius:50%}
 main{height:calc(100dvh - 153px);position:relative;background:radial-gradient(ellipse at 45% 34%,#fffefa 2%,#fff3f5 39%,transparent 75%),linear-gradient(120deg,#e4efff,#eee6fc 75%,#fbe4ef);overflow:hidden}canvas,#pins{position:absolute;inset:0;touch-action:none}#pins{pointer-events:none}#pins button{position:absolute;transform:translate(-50%,-50%);background:#8060cd;border:3px solid white;color:white;box-shadow:0 2px 8px #44377944;padding:0;width:25px;height:25px;pointer-events:auto;border-radius:50%;touch-action:none}
@@ -6,7 +6,7 @@ aside,footer,#hint{position:absolute;background:#fffffff5;box-shadow:0 10px 40px
 @media(max-width:850px){#hint,#status{display:none}aside{width:207px;padding:12px;right:1%}#colors{gap:4px}header{gap:3px}strong{margin-right:auto}nav button{min-width:65px}}
 @media(max-width:600px){aside{top:auto;bottom:0;transform:none;width:98%;max-height:32%;border-radius:18px}footer{bottom:auto;top:5px;display:grid;gap:0!important}footer button{padding:6px}header button{padding:6px}strong{font-size:22px}#name{font-size:13px}#colors{display:flex;flex-wrap:wrap}}
 </style>
-<header><strong title='Petal Studio 1.1'><span>✿</span> Petal</strong><input id=name maxlength=42 aria-label="Design name"><span id=status></span><button id=undo title=Undo>↶</button><button id=redo title=Redo>↷</button><button id=closet>My looks</button><button id=fresh>＋ New</button></header>
+<header><strong title='Petal Studio 1.2'><span>✿</span> Petal</strong><input id=name maxlength=42 aria-label="Design name"><span id=status></span><button id=undo title=Undo>↶</button><button id=redo title=Redo>↷</button><button id=closet>My looks</button><button id=fresh>＋ New</button></header>
 <nav></nav><main><div id=pins></div><div id=hint>Drag clothes here · Scroll to zoom · Drag to turn</div><aside></aside><footer class=row><button id=minus>−</button><button id=home>Front</button><button id=plus>＋</button><button id=back>Back</button></footer></main><dialog></dialog>
 <script>/*The MIT License
 
@@ -40,7 +40,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 </script><script>
 const $=s=>document.querySelector(s),T=THREE,main=$('main'),panel=$('aside'),pins=$('#pins'),pi=Math.PI,{sin,cos,pow,abs,max,min}=Math
-const types=['Model','Shirt','Sweater','Jacket','Vest','Pants','Skirt','Belt'],paths=[
+const types=['Model','Shirt','Sweater','Jacket','Vest','Pants','Skirt','Belt','Shoes'],paths=[
 'M20 3a6 7 0 1 0 .1 0M15 18L6 22 3 38 8 39 13 29 13 44H27L27 29 32 39 37 38 34 22 25 18Z',
 'M13 6Q20 16 27 6L39 14 34 23 29 20 30 41H10L11 20 6 23 1 14Z',
 'M14 4H26V8L35 12 39 37 33 38 29 21 30 42H10L11 21 7 38 1 37 5 12 14 8ZM10 37H30M14 9H26',
@@ -48,10 +48,10 @@ const types=['Model','Shirt','Sweater','Jacket','Vest','Pants','Skirt','Belt'],p
 'M9 8L15 5 20 19 25 5 31 8Q28 18 33 21V39L24 43 20 38 16 43 7 39V21Q12 18 9 8ZM20 19V38',
 'M9 4H31L35 43H23L20 19 17 43H5ZM9 10H31',
 'M12 7H28L39 38Q20 45 1 38ZM11 12H29M16 12L11 40M24 12L29 40',
-'M2 18H38V28H2ZM14 16H26V30H14Z']
-const colors=['#fff8e9','#ffacc6','#d14368','#ff945d','#efc265','#84ceb4','#247d80','#739bdc','#aa90e1','#583b78','#26253b'],defaults=['#dfbdab','#ffe3ba','#fff2dc','#89aac9','#eea2af','#5774a1','#be6791','#713953']
-function item(k){return {k,color:defaults[k],fabric:['','Cotton','Cashmere','Denim','Linen','Denim','Silk','Leather'][k],print:k==6?'Flowers':'Plain',edge:k==2?'Ribbed':'Stitched',length:[0,47,41,54,47,89,61,4][k],width:k==6?23:0,sleeve:k==1?17:57,neck:6,scale:1,neckline:'Round',cuff:0,rise:104,shape:'A-line',closure:'Open',buttons:'None',pockets:'None',accent:'#ffffff',patternAngle:0,cuts:Array(16).fill(0)}}
-let starter=()=>({name:'Rose garden',male:false,height:100,width:100,shoulders:100,hips:100,items:[item(2),item(6),item(7)]}),db={i:0,looks:[starter()]},key='petalStudio1'
+'M2 18H38V28H2ZM14 16H26V30H14Z','M4 18L12 18 18 27 26 29Q38 29 39 36V40H2V34ZM6 33H36']
+const colors=['#fff8e9','#ffacc6','#d14368','#ff945d','#efc265','#84ceb4','#247d80','#739bdc','#aa90e1','#583b78','#26253b'],defaults=['#dfbdab','#ffe3ba','#fff2dc','#89aac9','#eea2af','#5774a1','#be6791','#713953','#986caa']
+function item(k){return {k,color:defaults[k],fabric:['','Cotton','Cashmere','Denim','Linen','Denim','Silk','Leather','Leather'][k],print:k==6?'Flowers':'Plain',edge:k==2?'Ribbed':'Stitched',length:[0,47,41,54,47,89,61,4][k],width:k==6?23:0,sleeve:k==1?17:57,neck:6,scale:1,neckline:'Round',cuff:0,rise:104,shape:'A-line',closure:'Open',buttons:'None',pockets:'None',accent:'#ffffff',shoeStyle:'Sneakers',soleColor:'#fff4e7',detailColor:'#ffffff',heelHeight:5,bootHeight:22,patternAngle:0,cuts:Array(16).fill(0)}}
+let starter=()=>({name:'Rose garden',male:false,height:100,width:100,shoulders:100,hips:100,items:[item(2),item(6),item(7),{...item(8),shoeStyle:'Ballet flats',color:'#ae4a74',soleColor:'#63364d',detailColor:'#e9b4c7'}]}),db={i:0,looks:[starter()]},key='petalStudio1'
 try{db=JSON.parse(localStorage.getItem(key))||db}catch{}
 for(let l of db.looks){
 l.shoulders??=100;l.hips??=100
@@ -67,10 +67,10 @@ function openLook(i){db.i=i;d=db.looks[i];sel=d.items[0]?.k||0;historyStack=[];f
 $('#fresh').onclick=()=>{db.looks.push({...starter(),items:[],name:'Look '+(db.looks.length+1)});openLook(db.looks.length-1)}
 let dialog=$('dialog')
 $('#closet').onclick=()=>{dialog.innerHTML='<h2>My looks</h2>';db.looks.forEach((l,i)=>{let b=document.createElement('button');b.textContent=(i==db.i?'✓ ':'')+(l.name||'Untitled');b.onclick=()=>{dialog.close();openLook(i)};dialog.append(b)});dialog.insertAdjacentHTML('beforeend','<hr><button onclick="dialog.close()">Close</button>');dialog.showModal()}
-function slot(k){return Math.ceil(k/2)}
+function slot(k){return k==8?5:Math.ceil(k/2)}
 function choose(k){sel=k;if(k&&!current()){mark();d.items=d.items.filter(o=>slot(o.k)!=slot(k));d.items.push(item(k))}refresh()}
 types.forEach((t,k)=>{let b=document.createElement('button');b.innerHTML='<svg viewBox="0 0 40 48"><path d="'+paths[k]+'" fill="'+defaults[k]+'" stroke="#615273" stroke-width="1.5" stroke-linejoin="round"/></svg>'+t;b.onclick=()=>choose(k);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',String(k));$('nav').append(b)})
-main.ondragover=e=>e.preventDefault();main.ondrop=e=>{e.preventDefault();let k=e.dataTransfer.getData('text/plain');if(/^[0-7]$/.test(k))choose(+k)}
+main.ondragover=e=>e.preventDefault();main.ondrop=e=>{e.preventDefault();let k=e.dataTransfer.getData('text/plain');if(/^[0-8]$/.test(k))choose(+k)}
 const scene=new T.Scene,cam=new T.OrthographicCamera(-1,1,1,-1,.1,1200),r=new T.WebGLRenderer({alpha:true,antialias:true}),cv=r.domElement,model=new T.Group
 main.prepend(cv);scene.add(model,new T.HemisphereLight(0xfffaff,0xffdee9,1.45))
 function light(x,y,z,v,c){let l=new T.DirectionalLight(c,v);l.position.set(x,y,z);scene.add(l)}
@@ -80,16 +80,17 @@ let ctx=canvas(256),grad=ctx.createRadialGradient(128,128,0,128,128,128);grad.ad
 let shadow=new T.Mesh(new T.PlaneGeometry(110,52),new T.MeshBasicMaterial({map:new T.CanvasTexture(ctx.canvas),transparent:true,depthWrite:false}));shadow.rotation.x=-pi/2;scene.add(shadow)
 let W,H,zoom=1,yaw=0,tilt=.11,focus=86,X=0,anchors=[],objects=[]
 function draw(){let mobile=W<=600,h=mobile&&panel.style.display!='none'?H*.66:H,s=h/199*zoom,offset=mobile?0:panel.style.display=='none'?0:min(W*.18,125)
-cam.left=(-W/2+offset)/s+X;cam.right=cam.left+W/s;cam.top=h/2/s;cam.bottom=cam.top-H/s;cam.position.set(0,focus+500*sin(tilt),500*cos(tilt));cam.lookAt(0,focus,0);cam.updateProjectionMatrix();model.rotation.y=yaw;model.scale.set(d.width/100,d.height/100,d.width/100);r.render(scene,cam)
+cam.left=(-W/2+offset)/s+X;cam.right=cam.left+W/s;cam.top=h/2/s;cam.bottom=cam.top-H/s;cam.position.set(0,focus+500*sin(tilt),500*cos(tilt));cam.lookAt(0,focus,0);cam.updateProjectionMatrix();model.rotation.y=yaw;model.scale.set(d.width/100,d.height/100*(d.male?1.055:1),d.width/100);r.render(scene,cam)
 for(let a of anchors){let v=a.p.clone().applyMatrix4(model.matrixWorld),visible=a.angle==null||cos(a.angle+yaw)>.25;v.project(cam);Object.assign(a.b.style,{left:(v.x+1)*W/2+'px',top:(1-v.y)*H/2+'px',display:visible&&(!a.detail||zoom>1.45)?'':'none'})}}
 function resize(){W=main.clientWidth;H=main.clientHeight;r.setPixelRatio(min(devicePixelRatio,2));r.setSize(W,H);draw()}window.onresize=resize
-function reset(){$("#hint").textContent="Drag clothes here · Scroll to zoom · Drag to turn";zoom=1;focus=86*d.height/100;X=yaw=0;tilt=.11;draw()}
+function reset(){$("#hint").textContent="Drag clothes here · Scroll to zoom · Drag to turn";zoom=1;focus=86*d.height/100*(d.male?1.055:1);X=yaw=0;tilt=.11;draw()}
 $('#home').onclick=reset;$('#back').onclick=()=>{yaw=pi;draw()}
 function magnify(f,x=W/2-(W>600?110:0),y=H*.45){let v=new T.Vector3(2*x/W-1,1-2*y/H,0).unproject(cam),old=zoom;zoom=min(6,max(.7,zoom*f));$('#hint').textContent=zoom>1.15?'Drag to turn · Right-drag to pan · Front to reset':'Drag clothes here · Scroll to zoom · Drag to turn';X+=(v.x-X)*(1-old/zoom);focus+=(cam.top-y/H*(cam.top-cam.bottom))*(1-old/zoom);draw()}
 $('#plus').onclick=()=>magnify(1.3);$('#minus').onclick=()=>magnify(.77)
 cv.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0013),e.offsetX,e.offsetY)}
 cv.oncontextmenu=e=>e.preventDefault()
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);let x=e.clientX,y=e.clientY,moved=false;cv.onpointermove=f=>{let u=f.clientX-x,v=f.clientY-y;if(!moved&&abs(u)+abs(v)<4)return;moved=true;x+=u;y+=v;if(e.button||e.shiftKey)X-=u*(cam.top-cam.bottom)/H;else yaw+=u*.012;if(zoom>1.15||e.button||e.shiftKey)focus+=v*(cam.top-cam.bottom)/H;else tilt=min(.7,max(-.5,tilt+v*.007));draw()};cv.onpointerup=f=>{cv.onpointermove=null;if(moved)return;let ray=new T.Raycaster;ray.setFromCamera({x:2*f.offsetX/W-1,y:1-2*f.offsetY/H},cam);let hit=ray.intersectObjects(objects)[0];sel=hit?hit.object.userData.k:-1;refresh()}}
+const shoeStyles=['Sneakers','Ballet flats','Mary Janes','Loafers','Dress shoes','Sandals','Ankle boots','Tall boots','Pumps']
 const patterns=['Plain','Flowers','Daisies','Dots','Hearts','Stars','Butterflies','Cherries','Stripes','Pinstripe','Gingham','Plaid','Checkerboard','Chevron','Herringbone','Houndstooth','Paisley','Leopard','Confetti']
 const textures={}
 function texture(id){if(textures[id])return textures[id];let g=canvas(256)
@@ -144,13 +145,17 @@ let map=new Map;
 for(let ob of obs){if(!ob.isMesh)continue;let pos=ob.geometry.attributes.position,n=ob.geometry.attributes.normal;for(let i=0;i<pos.count;i++){let key=[pos.getX(i),pos.getY(i),pos.getZ(i)].map(v=>Math.round(v*100)).join(',');let q=map.get(key);if(!q){q={v:new T.Vector3,refs:[]};map.set(key,q)}q.v.add(new T.Vector3().fromBufferAttribute(n,i));q.refs.push([n,i])}}
 for(let q of map.values())if(q.refs.length>1){q.v.normalize();for(let [n,i] of q.refs){n.setXYZ(i,q.v.x,q.v.y,q.v.z);n.needsUpdate=true}}
 }
-function ring(prof,y,a,w=0,z=0){let [x,b,h,k]=prof(y);return [h+(x+w)*sin(a),y,k+(b+w+z)*cos(a)]}
+function ring(prof,y,a,w=0,z=0){let [x,b,h,k]=prof(y),sx=sin(a),cz=cos(a),blend=prof.athletic?Math.max(0,1-abs(y-128)/20):0,p=1-.16*blend,front=cz>0?blend*.75*cz:0;return [h+(x+w)*Math.sign(sx)*abs(sx)**p,y,k+(b+w+z)*Math.sign(cz)*abs(cz)**p+front]}
 function build(){
 let old=objects;objects=[];model.clear();anchors=[];pins.innerHTML='';keyPart=0
 let M=+d.male,skin=new T.MeshPhysicalMaterial({color:'#ebd9ce',roughness:.48,clearcoat:.05,clearcoatRoughness:.8,side:T.DoubleSide}),hip=(d.hips||100)/100,should=(d.shoulders||100)/100
-let body=profile([[76,(14.9-1.1*M)*hip,8.3,0,-.65],[82,(15.6-1.1*M)*hip,8.9,0,-.65],[86,(15.7-1.1*M)*hip,9.0,0,-.65],[91,(16.1-1.1*M)*hip,9.8,0,-.55],[97,(14.6+M*.1)*hip,9.2,0,-.2],[105,11.7+2*M,7.7],[113,12.4+2*M,8.25],[123,14.5+1.4*M,9.7,0,.35],[132,(15.6+2*M)*should,9.1],[138,(17.1+2*M)*should,7.4],[141,(14.8+M)*should,6],[144,8,5.5],[147,4.9,4.6],[153,4.6,4.5],[155,4.7,4.5]])
-let leg=s=>profile([[3,2.4,3.2,5*s],[8,2.65,3.2,5.3*s],[17,3.0,3.8,5.7*s,-.6],[31,4.5,5.1,6.3*s,-.95],[43,3.9,4.5,6.7*s],[48,4.3,4.7,6.8*s,.55],[60,5.55,6.2,7.05*s],[71,6.85,7.75,(7.35*hip)*s,-.45],[79,7.6,8.2,(7.55*hip)*s,-.6],[86,7.7,8.8,(7.7*hip)*s,-.65]])
-let arm=s=>profile([[65,.2,.3,30.25*s,2.5],[67,1.3,2.2,30.35*s,2.5],[72,1.75,2.65,30.0*s,2],[78,1.75,2.45,29.55*s,1.25],[87,2.5,3.3,28*s,.25],[97,3.15,3.55,25.8*s,-.55],[105,3.15,3.45,24.0*s,-.65],[118,3.95,4.35,(20.7+M)*should*s],[130,4.55,5,(18.0+M)*should*s],[136,4.65,4.75,(16.5+M)*should*s],[140,3.4,3.5,(15.4+M)*should*s],[143,.1,.1,13.8*should*s]])
+let body=profile(M?[[76,14.0*hip,8.0,0,-.35],[82,14.5*hip,8.4,0,-.4],[86,14.6*hip,8.8,0,-.4],[91,15.0*hip,9.4,0,-.3],[97,14.5*hip,9.2],[105,13.9,8.5],[113,15.2,9.4],[123,17.5,11.5,0,.65],[132,20.8*should,11.6,0,.3],[138,22.0*should,8.9],[141,19.2*should,7.0],[144,10.3,6.1],[147,6.35,5.8],[153,5.85,5.6],[155,5.9,5.6]]:[[76,14.9*hip,8.3,0,-.65],[82,15.6*hip,8.9,0,-.65],[86,15.7*hip,9,0,-.65],[91,16.1*hip,9.8,0,-.55],[97,14.6*hip,9.2,0,-.2],[105,11.7,7.7],[113,12.4,8.25],[123,14.5,9.7,0,.35],[132,15.6*should,9.1],[138,17.1*should,7.4],[141,14.8*should,6],[144,8,5.5],[147,4.9,4.6],[153,4.6,4.5],[155,4.7,4.5]])
+body.athletic=!!M
+let leg=s=>profile([[3,2.4+.45*M,3.2+.45*M,(5+.45*M)*s],[8,2.65+.4*M,3.2+.5*M,(5.3+.45*M)*s],[17,3.0+.45*M,3.8+.5*M,5.7*s,-.6],[31,4.5+.75*M,5.1+.65*M,6.3*s,-.95],[43,3.9+.55*M,4.5+.65*M,6.7*s],[48,4.3+.7*M,4.7+.75*M,6.8*s,.55],[60,5.55+.65*M,6.2+.75*M,7.05*s],[71,6.85+.3*M,7.75+.3*M,(7.35*hip)*s,-.45],[79,7.6-.2*M,8.2,(7.55*hip)*s,-.6],[86,7.7-.35*M,8.8,(7.7*hip)*s,-.65]])
+let arm=s=>profile([[65,.2,.3,(30.25+4*M)*s,2.5],[67,1.3+.4*M,2.2+.5*M,(30.35+4*M)*s,2.5],[72,1.75+.55*M,2.65+.65*M,(30.0+4*M)*s,2],[78,1.75+.65*M,2.45+.65*M,(29.55+4*M)*s,1.25],[87,2.5+.8*M,3.3+.85*M,(28+3.8*M)*s,.25],[97,3.15+1.15*M,3.55+1.25*M,(25.8+3.8*M)*s,-.55],[105,3.15+.9*M,3.45+1.05*M,(24+3.4*M)*s,-.65],[118,3.95+1.95*M,4.35+1.65*M,(20.7+3.3*M)*should*s],[130,4.55+1.7*M,5+1.3*M,(18+3.6*M)*should*s],[136,4.65+1.5*M,4.75+1*M,(16.5+3.8*M)*should*s],[140,3.4+1.1*M,3.5+.7*M,(15.4+3.6*M)*should*s],[143,.1,.1,(13.8+2.5*M)*should*s]])
+let foot=s=>profile([[.45,.4,1,(5+.45*M)*s,3],[.7,3+.4*M,7.2+.75*M,(5+.45*M)*s,3.1+.25*M],[1.8,3.3+.45*M,8+.85*M,(5+.45*M)*s,3.4+.25*M],[3.5,3.15+.4*M,7.9+.85*M,(5+.45*M)*s,3.1+.25*M],[5,2.95+.38*M,5.8+.65*M,(5+.45*M)*s,1.8+.12*M],[7.4,2.65+.4*M,3.25+.5*M,(5+.45*M)*s,.15],[8.5,2.35+.4*M,2.9+.45*M,(5+.45*M)*s,0]])
+let footwear=d.items.find(q=>q.k==8),lift=footwear?.shoeStyle=='Pumps'?footwear.heelHeight:0
+function heelPose(x,y,z){return [x,y+lift*min(1,max(0,(9-z)/13))*min(1,max(0,(27-y)/18)),z]}
 function loft(p,top,bottom,n=128){surface(skin,(a,t)=>ring(p,top+(bottom-top)*t,a),n,72)}
 // One continuous pelvis surface, split into two connected legs with a shared crotch edge.
 function legBranch(s,a,t,clear,hemY,extra=0){
@@ -168,8 +173,9 @@ let skinStart=objects.length
 loft(body,155,86)
 for(let s of [-1,1])surface(skin,(a,t)=>legBranch(s,a,t,0,3),128,96)
 smoothJoin(objects.slice(skinStart))
-loft(profile([[149,.15,.15,0,3],[150,3.0,3.6,0,3.1],[154,5.9,6.1,0,1.1],[159,7.1,7.7,0,.45],[165,7.4,7.7],[169.5,5.7,6.0],[172.4,3,3.4],[173.5,.05,.05]]),173.5,149,80)
-for(let s of [-1,1]){loft(arm(s),143,65,72);let shoe=profile([[.45,.4,1,5*s,3],[.7,3,7.2,5*s,3.1],[1.8,3.3,8.0,5*s,3.4],[3.5,3.15,7.9,5*s,3.1],[5.0,2.95,5.8,5*s,1.8],[7.4,2.65,3.25,5*s,.15],[8.5,2.35,2.9,5*s,0]]);loft(shoe,8.5,.45,72);ball(skin,28.9*s,71.2,3.4,.8,2.7,1,-s*.20)}
+let head=profile(M?[[149,.15,.15,0,3],[150,4.2,4.2,0,2.8],[152.8,6.5,6.5,0,1.5],[155,7,7.1,0,.85],[159,7.7,7.8,0,.25],[165,7.7,7.7],[169.5,6.5,6.6],[172.4,3.6,3.7],[173.5,.05,.05]]:[[149,.15,.15,0,3],[150,3,3.6,0,3.1],[154,5.9,6.1,0,1.1],[159,7.1,7.7,0,.45],[165,7.4,7.7],[169.5,5.7,6],[172.4,3,3.4],[173.5,.05,.05]])
+surface(skin,(a,t)=>{let y=173.5-t*24.5,[u,b,x,z]=head(y),power=M?(.76+.17*min(1,max(0,(y-155)/11))):1;return [u*Math.sign(sin(a))*abs(sin(a))**power,y,z+b*Math.sign(cos(a))*abs(cos(a))**power]},96,80)
+for(let s of [-1,1]){loft(arm(s),143,65,72);loft(foot(s),8.5,.45,72);ball(skin,(28.9+4*M)*s,71.2,3.4,.8+.3*M,2.7+.4*M,1+.25*M,-s*.20)}
 function trim(o,fn,m,begin=0,end=2*pi,top=false){let lace=o.edge=='Lace',frill=o.edge=='Frill',h=top?.62:lace?3:frill?4:o.edge=='Ribbed'?4:.65
 let border=m
 if(lace&&!top){border=mat('#fff4e1');border.onBeforeCompile=sh=>{sh.vertexShader='varying vec2 laceUV;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n laceUV=uv;');sh.fragmentShader='varying vec2 laceUV;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n if(length(fract(laceUV*vec2(12.,14.))-.5)<.30) discard;')}}
@@ -204,7 +210,7 @@ if(o.pockets=='Patch'){for(let s of [-1,1]){let a0=s*.73,fn=(a,t)=>{let y=o.rise
 if(k<=4){let outer=k>2,gap=outer&&o.closure=='Open'?.21:0
 let fn=(a,t)=>{let c=max(0,cos(a)),n=o.neckline=='V'?max(0,1-abs(sin(a))*1.6)*c:o.neckline=='Square'?min(1,c*2.6)**8:o.neckline=='Boat'?c*.35+.55:c**3,
 y=145-t*(L+cut(a))-o.neck*n*(1-t)**9,[u,b,x,z]=body(max(y,86)),r=upperClear(o,y)+(.08*sin(11*a+t*3)+.07*sin(y*1.2+a*4))*t
-return [(u+r)*sin(a),y,z+(b+r)*cos(a)]}
+let pt=ring(body,max(y,86),a,r);pt[1]=y;return pt}
 surface(m,fn,128,72,gap,2*pi-gap);trim(o,fn,rib,gap,2*pi-gap);trim(o,fn,rib,gap,2*pi-gap,true)
 let thread=mat(new T.Color(o.color).multiplyScalar(.73))
 if(outer&&gap){for(let s of [-1,1])seam(t=>{let p=fn(s*gap,t);p[2]+=.16;return p},rib,.25);pin(fn(gap,1),'length')}else hem(fn)
@@ -217,7 +223,46 @@ if(o.pockets=='Patch'){for(let s of [-1,1]){let a0=s*.66,fn2=(a,t)=>{let p=fn(a,
 }
 if(k==7){let fn=(a,t)=>{let y=o.rise+(0.5-t)*L,r=max(...[o.rise-L/2,o.rise,o.rise+L/2].map(z=>max(lowerClear(z),...d.items.filter(q=>q.k<=4&&145-q.length-3<z).map(q=>upperClear(q,z)))))+.74+w*.16;return ring(body,y,a,r)};surface(m,fn);let z=fn(0,.5)[2],gold=mat('#e6b758');gold.metalness=.45;let cy=o.rise;for(let s of [-1,1]){ball(gold,3.2*s,cy,z+.4,.42,L*.57,.43);ball(gold,0,cy+s*L*.48,z+.4,3.5,.42,.43)}pin(fn(0,1),'length');pin(fn(pi/2,0),'rise',0,null,null,-1)}
 
+if(k==8){
+let style=o.shoeStyle,boot=style=='Ankle boots'||style=='Tall boots',sport=style=='Sneakers',sandal=style=='Sandals',pump=style=='Pumps',mary=style=='Mary Janes',flat=style=='Ballet flats'||mary,loafer=style=='Loafers',formal=style=='Dress shoes',sole=mat(o.soleColor),detail=mat(o.detailColor),stitch=mat(new T.Color(o.color).multiplyScalar(.68))
+sole.roughness=.9;detail.roughness=.66
+for(let s of [-1,1]){
+let f=foot(s),cx=(5+.45*M)*s,pad=sport?.85:.43,
+footpoint=(a,y,e=0)=>{let P=ring(f,y,a,e),legP=ring(leg(s),y,a,e);if(y>7.1){let h=ramp((y-7.1)/1.4);P=[P[0]*(1-h)+legP[0]*h,y,P[2]*(1-h)+legP[2]*h]}return P}
+function solePoint(a,t){let y=.12+t*(sport?1.8:1.0),pt=ring(f,1.8,a,pad+.21);let factor=.94+.06*sin(pi*t);pt[0]=cx+(pt[0]-cx)*factor;pt[1]=y;pt[2]=3.4+(pt[2]-3.4)*factor;return pt}
+surface(sole,(a,t)=>solePoint(a,1-t),96,12)
+surface(sole,(a,t)=>{let pt=solePoint(a,0);return [cx+(pt[0]-cx)*t,.11,3.4+(pt[2]-3.4)*t]},96,5)
+function upper(a,t){let front=max(0,cos(a)),back=max(0,-cos(a)),yTop=boot||sport?8.65:formal?7.8:loafer?6.4+front*1.25:flat||pump?3.75+1.35*front+2.1*back:6.2,
+y=yTop+(1.25-yTop)*t,pt=footpoint(a,y,pad);if(t>.85){let r=ramp((t-.85)/.15),out=solePoint(a,1);pt[0]=pt[0]*(1-r)+out[0]*r;pt[1]=pt[1]*(1-r)+out[1]*r;pt[2]=pt[2]*(1-r)+out[2]*r}return pt}
+if(!sandal){
+surface(m,upper,100,42);
+seam(t=>{let a=2*pi*t,pt=upper(a,0);pt[0]+=.07*sin(a);pt[2]+=.07*cos(a);return pt},flat||pump||loafer?detail:stitch,.13)
+if(sport||formal){let lace=detail;for(let j=0;j<5;j++){let y=4.4+j*.63;seam(t=>{let a=-.57+t*1.14,pt=footpoint(a,y,pad+.20);pt[1]+=.13*sin(pi*t);return pt},lace,sport?.16:.10)}
+for(let s2 of [-1,1])if(sport)for(let j=0;j<2;j++)seam(t=>{let a=s2*(.94+.24*j+.26*t),pt=footpoint(a,3.05+t*2.4,pad+.12);return pt},detail,.22)
 }
+if(loafer){surface(detail,(a,t)=>footpoint(a,5.1+t*.85,pad+.15),40,12,-.72,.72)}
+if(mary){surface(m,(a,t)=>{let theta=a-pi/2,x=cx+(3.6+.43*M)*sin(theta),z=3.65+t*1.2,y=1.4+(5.65+.45*M)*cos(theta);for(let v=8.5;v>=1.4;v-=.10){let [u,b,h,k]=f(v);if(((x-h)/u)**2+((z-k)/b)**2<=1){y=max(y,v+.24);break}}return [x,y,z]},72,14,0,pi);ball(detail,cx+(3.42+.43*M)*s,2.65,4.2,.35,.42,.42)}else if(pump||flat){let bowY=5.0,pt=footpoint(0,bowY,pad+.12);for(let q of [-1,1])ball(detail,pt[0]+q*.62,pt[1]+.12,pt[2],.75,.22,.44,q*.16);ball(detail,pt[0],pt[1]+.15,pt[2]+.12,.26,.26,.28)}
+}
+if(boot){let topY=style=='Tall boots'?max(28,o.bootHeight+16):max(10,min(22,o.bootHeight)),pants=d.items.find(q=>q.k==5)
+let shaft=(a,t)=>{let y=topY+(8.65-topY)*t,extra=(pants?ease(pants)+pants.cuff*.24:0)+.48;return ring(leg(s),y,a,pad+(extra-pad)*ramp((y-8.65)/4))}
+surface(m,shaft,92,60);seam(t=>shaft(t*2*pi,0),detail,.18)
+seam(t=>{let pt=shaft(pi*.76,t);pt[0]+=.11;return pt},stitch,.12)
+}
+if(sandal){
+// Open toes, a curved vamp strap and ankle strap.
+surface(m,(a,t)=>{let z=6.4+(M*.45)+t*2.25,theta=-pi/2+a;return [cx+(3.67+.43*M)*sin(theta),1.3+(4.55+.5*M)*cos(theta),z]},64,14,0,pi)
+surface(detail,(a,t)=>ring(leg(s),7.2+t*1.25,a,.32),72,12)
+for(let q of [-1,1])seam(t=>{let x=cx+q*(2.7+.35*M),y=1.1+t*7,z=-1.5+t*.05;return [x,y,z]},m,.43)
+}
+if(pump){let height=lift*.995+.13,heel=mesh(new T.CylinderGeometry(.98,.43,height,32),sole);heel.position.set(cx,height/2,-3.8-.2*M);heel.userData.skipHeel=true
+// Support the rear sole with a sculpted tapered heel.
+let cap=ball(sole,cx,.24,-3.8-.2*M,.9,.23,1);cap.userData.skipHeel=true
+}
+}
+}
+
+}
+if(lift){for(let ob of objects){if(ob.userData.skipHeel)continue;let pos=ob.geometry.attributes.position;if(!pos)continue;ob.updateMatrix();if(ob.position.lengthSq()||ob.rotation.x||ob.rotation.y||ob.rotation.z||ob.scale.x!==1||ob.scale.y!==1||ob.scale.z!==1){ob.geometry.applyMatrix4(ob.matrix);ob.position.set(0,0,0);ob.rotation.set(0,0,0);ob.scale.set(1,1,1)}let changed=false;for(let i=0;i<pos.count;i++){let y=pos.getY(i);if(y<27){let pt=heelPose(pos.getX(i),y,pos.getZ(i));pos.setXYZ(i,...pt);changed=true}}if(changed){pos.needsUpdate=true;if(ob.isMesh)ob.geometry.computeVertexNormals();ob.geometry.computeBoundingSphere()}}for(let a of anchors)a.p.set(...heelPose(a.p.x,a.p.y,a.p.z))}
 draw();for(let ob of old){ob.geometry.dispose();ob.material.dispose()}}
 function refresh(){
 $('#name').value=d.name;save();document.querySelectorAll('nav button').forEach((b,k)=>{b.classList.toggle('active',sel==k);b.classList.toggle('on',d.items.some(o=>o.k==k))})
@@ -227,13 +272,22 @@ $('#close').onclick=()=>{sel=-1;refresh()}
 function add(tag,parent=panel){let b=document.createElement(tag);parent.append(b);return b}
 function control(title,id,opts,parent=panel){let l=add('label',parent);l.textContent=title;l.htmlFor='v'+id;let range=typeof opts[0]=='number',b=add(range?'input':'select',parent);b.id=l.htmlFor;if(range){b.type='range';b.min=opts[0];b.max=opts[1];b.step=opts[2]||1}else opts.forEach(v=>b.add(new Option(v,v)))
 b.value=o[id];let editing=false;b.oninput=()=>{let next=range?+b.value:b.value;if(o[id]===next)return;if(!editing)mark();editing=true;o[id]=next;build();save()};b.onchange=()=>editing=false}
-if(k==0){let row=add('div');row.className='row';['Female','Male'].forEach((v,i)=>{let b=add('button',row);b.textContent=v;b.className=+d.male==i?'active':'';b.onclick=()=>{mark();d.male=!!i;refresh()}});control('Height','height',[93,107]);control('Build','width',[88,112]);control('Shoulders','shoulders',[93,107]);control('Hips','hips',[93,107]);add('small').textContent='Pick a piece above to dress your model.'}
+if(k==0){let row=add('div');row.className='row';['Female','Male'].forEach((v,i)=>{let b=add('button',row);b.textContent=v;b.className=+d.male==i?'active':'';b.onclick=()=>{mark();d.male=!!i;refresh();reset()}});control('Height','height',[93,107]);control('Build','width',[88,112]);control('Shoulders','shoulders',[93,107]);control('Hips','hips',[93,107]);add('small').textContent='Pick a piece above to dress your model.'}
 if(k>0){
-control('Fabric','fabric',['Cotton','Cashmere','Silk','Denim','Linen','Leather'])
+if(k==8){let focusButton=add('button');focusButton.textContent='Focus on shoes';focusButton.style='width:100%;margin-top:8px';focusButton.onclick=()=>{zoom=2.6;focus=22;X=0;tilt=.16;yaw=.42;draw()};control('Shoe style','shoeStyle',shoeStyles);let b=$('#vshoeStyle'),orig=b.oninput;b.oninput=()=>{orig();refresh()}}
+control(k==8?'Material':'Fabric','fabric',k==8?['Leather','Cotton','Denim','Silk','Linen']:['Cotton','Cashmere','Silk','Denim','Linen','Leather'])
 add('label').textContent='Color';let row=add('div');row.id='colors'
 for(let c of colors){let b=add('button',row);b.style.background=c;b.title=c;if(c==o.color)b.className='pick';b.onclick=()=>{mark();o.color=c;refresh()}}
 let custom=add('input',row);custom.type='color';custom.title='Mix your own color';custom.value=o.color;custom.onclick=mark;custom.oninput=()=>{o.color=custom.value;$('#patternPreview').style.backgroundColor=o.color;row.querySelector('.pick')?.classList.remove('pick');build();save()}
 control('Pattern','print',patterns);let preview=add('div');preview.id='patternPreview';function updatePreview(){let tex=texture(o.print);preview.style.backgroundColor=o.color;preview.style.backgroundImage=o.print=='Plain'?'none':'url('+(tex.userData.preview??=tex.image.toDataURL())+')';preview.style.backgroundSize=(58*o.scale)+'px';}updatePreview();let pp=$('#vprint'),oldChange=pp.oninput;pp.oninput=()=>{oldChange();updatePreview()}
+if(k==8){
+function colorControl(title,id){let l=add('label');l.textContent=title;let c=add('input');c.type='color';c.style='width:100%;height:33px;padding:3px;background:#f5f3fb';c.value=o[id];c.onclick=mark;c.oninput=()=>{o[id]=c.value;build();save()}}
+colorControl('Sole color','soleColor');colorControl('Laces & trim','detailColor')
+if(o.shoeStyle=='Pumps')control('Heel height','heelHeight',[3,8,.5])
+if(o.shoeStyle=='Ankle boots')control('Boot height','bootHeight',[10,22])
+if(o.shoeStyle=='Tall boots')control('Boot height','bootHeight',[20,38])
+let detail=add('details');add('summary',detail).textContent='More design tools';control('Pattern size','scale',[.4,2,.1],detail);control('Pattern rotation','patternAngle',[0,180,15],detail)
+}else{
 control(k==7?'Belt height':'Length','length',k==7?[2,11]:k==6?[22,94]:k==5?[30,97]:[30,60])
 if(k==6){control('Silhouette','shape',['A-line','Pencil','Pleated','Circle']);control('Flare','width',[0,45])}else if(k!=7)control('Fit · fitted to relaxed','width',[0,9]);else control('Fit','width',[0,9])
 if(k>=5)control('Waist position','rise',[98,112])
@@ -243,7 +297,7 @@ if(k==5){control('Leg opening','cuff',[0,15],details);control('Pockets','pockets
 if(k!=7)control('Hem','edge',['Stitched','Ribbed','Frill','Lace'],details)
 control('Pattern size','scale',[.4,2,.1],details);control('Pattern rotation','patternAngle',[0,180,15],details)
 if([1,2,5,6].includes(k)){add('small',details).textContent='Zoom in for tiny hem handles. ';let b=add('button',details);b.textContent='Level hem';b.onclick=()=>{mark();o.cuts.fill(0);build();save()}}
-let b=add('button');b.style='margin-top:14px;width:100%;color:#a34365;background:#fff0f4';b.textContent='Remove '+types[k].toLowerCase();b.onclick=()=>{mark();d.items=d.items.filter(q=>q!=o);sel=-1;refresh()}}
+}let b=add('button');b.style='margin-top:14px;width:100%;color:#a34365;background:#fff0f4';b.textContent='Remove '+types[k].toLowerCase();b.onclick=()=>{mark();d.items=d.items.filter(q=>q!=o);sel=-1;refresh()}}
 build()}
 resize();refresh()
 </script>
